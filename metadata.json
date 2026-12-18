@@ -1,0 +1,6 @@
+{
+  "name": "HD Capital — Ambrose",
+  "description": "HD Capital's Ambrose growth, finance, and investment platform greeting experience with live mandate insights and investor advisory contact.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

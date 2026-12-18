@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --ease-xd: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #08110C;
+    color: #F4F7F2;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Signature XD CAPITAL Sunlit Emerald-Obsidian Hero Backdrop */
+.ambrose-hero-backdrop {
+  background:
+    radial-gradient(ellipse 72% 48% at 22% 14%, rgba(232, 194, 122, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse 68% 52% at 78% 24%, rgba(52, 211, 153, 0.16) 0%, transparent 68%),
+    radial-gradient(ellipse 64% 48% at 16% 86%, rgba(180, 134, 62, 0.2) 0%, transparent 68%),
+    linear-gradient(180deg, #273D2B 0%, #15261B 32%, #0C1810 66%, #07100A 100%);
+}
+
+@media (min-width: 1024px) {
+  .ambrose-hero-backdrop {
+    background:
+      radial-gradient(ellipse 64% 50% at 26% 12%, rgba(232, 194, 122, 0.28) 0%, transparent 66%),
+      radial-gradient(ellipse 60% 48% at 76% 24%, rgba(52, 211, 153, 0.18) 0%, transparent 68%),
+      radial-gradient(ellipse 52% 46% at 14% 86%, rgba(186, 138, 60, 0.22) 0%, transparent 68%),
+      linear-gradient(180deg, #2C4430 0%, #172B1E 28%, #0C1911 62%, #07100A 100%);
+  }
+}
+
+/* Atmospheric gradient surfaces for below-the-fold sections (no plain white) */
+.xd-strategies-gradient {
+  background:
+    radial-gradient(ellipse 65% 50% at 88% 12%, rgba(232, 194, 122, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 58% 48% at 12% 78%, rgba(52, 211, 153, 0.14) 0%, transparent 65%),
+    linear-gradient(165deg, #07100B 0%, #0D1C13 48%, #152B1D 100%);
+}
+
+.xd-markets-gradient {
+  background:
+    radial-gradient(ellipse 70% 50% at 18% 20%, rgba(52, 211, 153, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 50% at 85% 80%, rgba(232, 194, 122, 0.13) 0%, transparent 65%),
+    linear-gradient(180deg, #112218 0%, #0B1710 55%, #070F0A 100%);
+}
+
+.xd-waitlist-gradient {
+  background:
+    radial-gradient(ellipse 68% 58% at 76% 32%, rgba(232, 194, 122, 0.2) 0%, transparent 68%),
+    radial-gradient(ellipse 60% 55% at 18% 72%, rgba(52, 211, 153, 0.14) 0%, transparent 68%),
+    linear-gradient(135deg, #070F0A 0%, #102016 48%, #183021 100%);
+}
+
+.xd-vision-stage {
+  background:
+    radial-gradient(ellipse 65% 55% at 75% 20%, rgba(232, 194, 122, 0.16) 0%, transparent 65%),
+    linear-gradient(145deg, #061A10 0%, #0C2B1B 48%, #05120B 100%);
+}
+
+/* Architectural hairline wireframe grid inspired by reference slide deck */
+.xd-hairline-grid {
+  background-image:
+    linear-gradient(to right, rgba(232, 210, 154, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 210, 154, 0.065) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
+/* Subtle halftone / sunlit micro-grain overlay */
+.ambrose-grain {
+  background-image: radial-gradient(rgba(232, 210, 154, 0.07) 1px, transparent 1px),
+    radial-gradient(rgba(16, 36, 24, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+/* 3D Page Transition & Card Choreography */
+@keyframes xdPageReveal3D {
+  0% {
+    opacity: 0;
+    transform: perspective(1600px) translate3d(0, 32px, -90px) rotateX(4.5deg) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes xdCardRise3D {
+  0% {
+    opacity: 0;
+    transform: perspective(1300px) translate3d(0, 26px, -65px) rotateX(7deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes xdFloatSlow {
+  0%, 100% {
+    transform: perspective(900px) translate3d(0px, 0px, 0px) rotateZ(0deg) rotateX(0deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(0px, -14px, 18px) rotateZ(3deg) rotateX(5deg);
+  }
+}
+
+@keyframes xdFloatTilt {
+  0%, 100% {
+    transform: perspective(900px) translate3d(0px, 0px, 0px) rotateY(-8deg) rotateX(6deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(6px, -16px, 24px) rotateY(10deg) rotateX(-5deg);
+  }
+}
+
+@keyframes xdSpinOrbit {
+  0% {
+    transform: rotateX(72deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+
+.xd-page-enter-3d {
+  animation: xdPageReveal3D 0.65s var(--ease-xd) backwards;
+  transform-origin: center top;
+}
+
+.xd-stagger-3d {
+  animation: xdCardRise3D 0.72s var(--ease-xd) backwards;
+}
+
+.xd-float-slow {
+  animation: xdFloatSlow 7.5s ease-in-out infinite;
+}
+
+.xd-float-tilt {
+  animation: xdFloatTilt 9s ease-in-out infinite;
+}
+
+.xd-spin-orbit {
+  animation: xdSpinOrbit 22s linear infinite;
+}
+
+.xd-card-3d {
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease-xd), border-color 300ms ease, box-shadow 420ms var(--ease-xd);
+}
+
+.xd-card-3d:hover {
+  transform: perspective(1200px) translate3d(0, -6px, 18px) rotateX(3.5deg) rotateY(-2deg);
+  box-shadow: 0 28px 65px -20px rgba(4, 14, 9, 0.75), 0 0 36px -12px rgba(232, 194, 122, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
