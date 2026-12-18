@@ -197,10 +197,10 @@ export function ArchitecturalShowcaseFrame({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onNavigate('private-access')}
+                      onClick={() => onNavigate('contact')}
                       className="hover:text-[#0B2214] transition-colors cursor-pointer"
                     >
-                      Private Access
+                      Contact
                     </button>
                   </div>
                   <div className="text-[11px] text-[#557161]">

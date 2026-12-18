@@ -3,7 +3,7 @@ export type PageId =
   | 'philosophy'
   | 'what-we-do'
   | 'about'
-  | 'private-access';
+  | 'contact';
 
 export interface NavItem {
   id: PageId;
@@ -16,7 +16,7 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { id: 'philosophy', label: 'Our Philosophy', hash: '#philosophy' },
   { id: 'what-we-do', label: 'What We Do', hash: '#what-we-do' },
   { id: 'about', label: 'About', hash: '#about' },
-  { id: 'private-access', label: 'Private Access', hash: '#private-access' },
+  { id: 'contact', label: 'Contact', hash: '#contact' },
 ];
 
 export function resolvePageFromHash(hash: string): PageId {
@@ -30,10 +30,12 @@ export function resolvePageFromHash(hash: string): PageId {
     case 'about':
     case 'about-xd-capital':
       return 'about';
+    case 'contact':
+    case 'contact-us':
+    case 'connect':
     case 'private-access':
     case 'waiting-list':
-    case 'contact':
-      return 'private-access';
+      return 'contact';
     case 'home':
     case '':
     default:

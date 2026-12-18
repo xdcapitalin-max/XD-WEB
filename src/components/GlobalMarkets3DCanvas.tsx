@@ -161,12 +161,16 @@ export function GlobalMarkets3DCanvas({
       }
     })();
 
+    const isCompactMobile =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      window.innerWidth < 768;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
+        antialias: !isSoftwareGl && !isCompactMobile,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: isCompactMobile ? 'default' : 'high-performance',
       });
     } catch {
       setWebglUnavailable(true);
@@ -177,9 +181,13 @@ export function GlobalMarkets3DCanvas({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+      isSoftwareGl
+        ? 1
+        : isCompactMobile
+        ? Math.min(window.devicePixelRatio || 1, 1.35)
+        : Math.min(window.devicePixelRatio || 1, 1.75)
     );
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.enabled = !isSoftwareGl && !isCompactMobile;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const initWidth = mountEl.clientWidth || 640;
@@ -228,12 +236,18 @@ export function GlobalMarkets3DCanvas({
     const disposableMaterials: THREE.Material[] = [];
     const disposableTextures: THREE.Texture[] = [];
 
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const maxAniso = isCompactMobile
+      ? Math.min(2, renderer.capabilities.getMaxAnisotropy())
+      : renderer.capabilities.getMaxAnisotropy();
     const globeTexture = createGlobeSurfaceTexture(maxAniso);
     disposableTextures.push(globeTexture);
 
     // 1. Primary Globe Core (satin dark carbon-titanium sphere)
-    const sphereGeo = new THREE.SphereGeometry(1.55, 48, 36);
+    const sphereGeo = new THREE.SphereGeometry(
+      1.55,
+      isCompactMobile ? 32 : 48,
+      isCompactMobile ? 24 : 36
+    );
     disposableGeometries.push(sphereGeo);
     const sphereMat = new THREE.MeshPhysicalMaterial({
       map: globeTexture,
@@ -320,7 +334,12 @@ export function GlobalMarkets3DCanvas({
       const ringGroup = new THREE.Group();
       ringGroup.rotation.set(spec.tiltX, 0, spec.tiltZ);
 
-      const ringGeo = new THREE.TorusGeometry(spec.radius, spec.tube, 16, 96);
+      const ringGeo = new THREE.TorusGeometry(
+        spec.radius,
+        spec.tube,
+        isCompactMobile ? 10 : 16,
+        isCompactMobile ? 56 : 96
+      );
       disposableGeometries.push(ringGeo);
 
       const ringMat = new THREE.MeshPhysicalMaterial({

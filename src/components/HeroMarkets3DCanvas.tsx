@@ -172,12 +172,16 @@ export function HeroMarkets3DCanvas({
       }
     })();
 
+    const isCompactMobile =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      window.innerWidth < 768;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
+        antialias: !isSoftwareGl && !isCompactMobile,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: isCompactMobile ? 'default' : 'high-performance',
       });
     } catch {
       return;
@@ -187,9 +191,13 @@ export function HeroMarkets3DCanvas({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.24;
     renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+      isSoftwareGl
+        ? 1
+        : isCompactMobile
+        ? Math.min(window.devicePixelRatio || 1, 1.35)
+        : Math.min(window.devicePixelRatio || 1, 1.75)
     );
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.enabled = !isSoftwareGl && !isCompactMobile;
 
     const w0 = mountEl.clientWidth || 720;
     const h0 = mountEl.clientHeight || 340;
@@ -246,8 +254,8 @@ export function HeroMarkets3DCanvas({
       clearcoatRoughness: 0.05,
       ior: 1.56,
       transparent: true,
-      opacity: isSoftwareGl ? 0.92 : 0.82,
-      transmission: isSoftwareGl ? 0 : 0.58,
+      opacity: isSoftwareGl || isCompactMobile ? 0.92 : 0.82,
+      transmission: isSoftwareGl || isCompactMobile ? 0 : 0.58,
       thickness: 0.95,
     });
 
@@ -261,8 +269,8 @@ export function HeroMarkets3DCanvas({
       clearcoatRoughness: 0.05,
       ior: 1.58,
       transparent: true,
-      opacity: isSoftwareGl ? 0.92 : 0.82,
-      transmission: isSoftwareGl ? 0 : 0.6,
+      opacity: isSoftwareGl || isCompactMobile ? 0.92 : 0.82,
+      transmission: isSoftwareGl || isCompactMobile ? 0 : 0.6,
     });
 
     const champagneGoldMat = new THREE.MeshPhysicalMaterial({
@@ -352,8 +360,9 @@ export function HeroMarkets3DCanvas({
     stageGroup.add(arrowGroup);
 
     // 2. SUNLIT DOUBLE ORBITAL RINGS AROUND SCULPTURE (Image 3 Slide 1 inspiration)
-    const outerRingGeo = new THREE.TorusGeometry(2.52, 0.022, 14, 96);
-    const innerRingGeo = new THREE.TorusGeometry(2.08, 0.016, 14, 96);
+    const ringSegs = isCompactMobile ? 56 : 96;
+    const outerRingGeo = new THREE.TorusGeometry(2.52, 0.022, 12, ringSegs);
+    const innerRingGeo = new THREE.TorusGeometry(2.08, 0.016, 12, ringSegs);
     disposableGeometries.push(outerRingGeo, innerRingGeo);
 
     const outerOrbit = new THREE.Mesh(outerRingGeo, glowRingMat);
@@ -453,6 +462,7 @@ export function HeroMarkets3DCanvas({
     }
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       const rect = mountEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -635,7 +645,7 @@ export function HeroMarkets3DCanvas({
         ref={mountRef}
         data-testid="hero-markets-3d-canvas"
         aria-label="Interactive 3D crystal trajectory arrow, floating bullion coins, and crystalline star sculpture"
-        className="h-[280px] sm:h-[320px] lg:h-[345px] w-full select-none"
+        className="h-[280px] sm:h-[320px] lg:h-[345px] w-full select-none touch-pan-y"
       />
 
       {/* Interactive Glowing Financial Callout Hotspots */}

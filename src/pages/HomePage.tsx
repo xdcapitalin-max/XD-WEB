@@ -56,8 +56,9 @@ const HERO_PILLAR_META: Record<
 
 export function HomePage({ onNavigate }: HomePageProps) {
   const [activePillar, setActivePillar] = useState<HeroMarketPillar>('equities');
-  const [scrollFraction, setScrollFraction] = useState(0);
   const heroRef = useRef<HTMLElement | null>(null);
+  const heroBgRef = useRef<HTMLImageElement | null>(null);
+  const heroStageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const reduced =
@@ -65,19 +66,38 @@ export function HomePage({ onNavigate }: HomePageProps) {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
 
+    const isCompactMobile =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      window.innerWidth < 768;
+
     let rafId = 0;
+    const applyHeroScroll = () => {
+      rafId = 0;
+      const el = heroRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < 0) return;
+
+      const scrolledPast = Math.max(0, -rect.top);
+      const frac = Math.min(1, scrolledPast / Math.max(rect.height * 0.75, 1));
+
+      if (heroBgRef.current && !isCompactMobile) {
+        heroBgRef.current.style.transform = `translate3d(0, ${(
+          frac * 28
+        ).toFixed(1)}px, 0) scale(${(1 + frac * 0.05).toFixed(3)})`;
+      }
+      if (heroStageRef.current) {
+        const yOffset = isCompactMobile ? frac * 8 : frac * 18;
+        heroStageRef.current.style.transform = `translate3d(0, ${(-yOffset).toFixed(
+          1
+        )}px, 0)`;
+      }
+    };
+
     const onScroll = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        const el = heroRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const scrolledPast = Math.max(0, -rect.top);
-        setScrollFraction(
-          Math.min(1, scrolledPast / Math.max(rect.height * 0.75, 1))
-        );
-      });
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyHeroScroll);
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -97,17 +117,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
         className="relative overflow-hidden ambrose-hero-backdrop text-white"
       >
         <img
+          ref={heroBgRef}
           src="/assets/aistudio/Gemini_Generated_Image__1__b5f2a171.png"
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
-          style={{
-            transform: `translate3d(0, ${(scrollFraction * 28).toFixed(1)}px, 0) scale(${(
-              1 +
-              scrollFraction * 0.05
-            ).toFixed(3)})`,
-          }}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_38%] opacity-[0.18] mix-blend-screen blur-[0.5px] transition-transform duration-150 [mask-image:radial-gradient(ellipse_78%_70%_at_48%_42%,black_12%,transparent_80%)]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_38%] opacity-[0.18] mix-blend-screen [mask-image:radial-gradient(ellipse_78%_70%_at_48%_42%,black_12%,transparent_80%)]"
         />
         <div
           aria-hidden="true"
@@ -166,7 +181,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             {/* Top-Right: Frosted Sunlit Olive-Glass Card */}
             <div className="lg:col-span-7 xd-stagger-3d" style={{ animationDelay: '90ms' }}>
-              <div className="xd-card-3d rounded-3xl border border-[#E8C27A]/25 bg-gradient-to-br from-[#233827]/75 via-[#142318]/80 to-[#0B150E]/90 p-5 sm:p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+              <div className="xd-card-3d rounded-3xl border border-[#E8C27A]/25 bg-gradient-to-br from-[#233827]/75 via-[#142318]/80 to-[#0B150E]/90 p-5 sm:p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)] backdrop-blur-md md:backdrop-blur-xl">
                 <div
                   role="group"
                   aria-label="Select XD CAPITAL institutional pillar"
@@ -224,12 +239,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           {/* CENTERPIECE: Interactive 3D Crystal Arrow, Milled Coins & Star Sculpture */}
-          <div
-            style={{
-              transform: `translate3d(0, ${(-scrollFraction * 18).toFixed(1)}px, 0)`,
-            }}
-            className="relative -mt-2 transition-transform duration-150"
-          >
+          <div ref={heroStageRef} className="relative -mt-2">
             <HeroMarkets3DCanvas
               activePillar={activePillar}
               onSelectPillar={setActivePillar}
@@ -299,15 +309,22 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             <div className="lg:col-span-4 flex flex-col justify-end space-y-2.5 pb-1 lg:text-right lg:items-end">
               <p className="text-xs sm:text-[13px] leading-relaxed text-emerald-50/85 max-w-sm">
-                Corporate identity and early institutional relationships—register
-                your expression of interest through Private Access.
+                Corporate identity and early institutional relationships—connect
+                directly via{' '}
+                <a
+                  href="mailto:xdcapital.in@gmail.com"
+                  className="font-medium text-white underline decoration-[#E8C27A]/50 underline-offset-4 hover:text-[#F3D38C]"
+                >
+                  xdcapital.in@gmail.com
+                </a>
+                .
               </p>
               <button
                 type="button"
-                onClick={() => onNavigate('private-access')}
+                onClick={() => onNavigate('contact')}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F3D38C] hover:text-white transition-colors cursor-pointer"
               >
-                <span>Apply for Private Access</span>
+                <span>Contact XD CAPITAL</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -439,7 +456,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         <OrbitalRingAccent className="hidden lg:block absolute -right-12 top-16 opacity-55" />
         <div className="relative mx-auto max-w-[1220px] px-6 md:px-10 space-y-16">
           <Scroll3DSlide direction="left">
-            <div className="xd-card-3d grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center rounded-3xl border border-[#E8C27A]/25 bg-gradient-to-br from-[#1C3322]/75 via-[#102016]/80 to-transparent p-8 sm:p-12 backdrop-blur-xl">
+            <div className="xd-card-3d grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center rounded-3xl border border-[#E8C27A]/25 bg-gradient-to-br from-[#1C3322]/75 via-[#102016]/80 to-transparent p-8 sm:p-12 backdrop-blur-md md:backdrop-blur-xl">
               <div className="lg:col-span-7 space-y-4">
                 <div className="text-xs font-medium text-[#E8C27A]">
                   Our Philosophy
@@ -531,15 +548,21 @@ export function HomePage({ onNavigate }: HomePageProps) {
               by independent thinking and a commitment to responsible capital
               management.
             </p>
-            <div className="mt-7">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('private-access')}
+                onClick={() => onNavigate('contact')}
                 className="inline-flex items-center gap-2 rounded-full bg-[#F3D38C] px-7 py-3 text-sm font-semibold text-[#08150D] transition-colors hover:bg-[#FAF0D2] cursor-pointer"
               >
-                <span>Apply for Private Access</span>
+                <span>Connect With XD CAPITAL</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
+              <a
+                href="mailto:xdcapital.in@gmail.com"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E8C27A]/35 bg-white/5 px-6 py-3 text-sm font-medium text-white transition-colors hover:border-[#E8C27A]/70 hover:bg-white/10"
+              >
+                <span>xdcapital.in@gmail.com</span>
+              </a>
             </div>
           </Scroll3DSlide>
         </div>

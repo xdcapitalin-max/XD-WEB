@@ -28,21 +28,50 @@ export interface InstitutionalValue {
   description: string;
 }
 
-export interface WaitlistFormValues {
-  fullName: string;
-  email: string;
-  applicantCategory: string;
-  organization: string;
-  jurisdiction: string;
-  interestArea: string;
-  message: string;
-  acknowledgedNotice: boolean;
+export interface ContactDialogueTopic {
+  id: string;
+  num: string;
+  title: string;
+  description: string;
+  subject: string;
 }
 
-export interface WaitlistValidationResult {
-  isValid: boolean;
-  errors: Partial<Record<keyof WaitlistFormValues, string>>;
-}
+export const CONTACT_EMAIL = 'xdcapital.in@gmail.com';
+
+export const CONTACT_DIALOGUE_TOPICS: ContactDialogueTopic[] = [
+  {
+    id: 'institutional',
+    num: '01',
+    title: 'Institutional & Family Office Enquiries',
+    description:
+      'Long-term institutional relationships, capital alignment, and governance perspectives.',
+    subject: 'XD CAPITAL — Institutional Enquiry',
+  },
+  {
+    id: 'management',
+    num: '02',
+    title: 'Asset & Fund Management Dialogue',
+    description:
+      'Mandate architecture, investment research philosophy, and portfolio risk frameworks.',
+    subject: 'XD CAPITAL — Asset & Fund Management Dialogue',
+  },
+  {
+    id: 'advisory',
+    num: '03',
+    title: 'Investment Banking & Strategic Advisory',
+    description:
+      'Corporate finance, capital structuring, and selective strategic transactions.',
+    subject: 'XD CAPITAL — Strategic Advisory Enquiry',
+  },
+  {
+    id: 'partnerships',
+    num: '04',
+    title: 'Founders & Strategic Partnerships',
+    description:
+      'Direct introductions and long-horizon partnership conversations across markets.',
+    subject: 'XD CAPITAL — Strategic Partnership',
+  },
+];
 
 export const BRAND_STATEMENTS = {
   coreMessage: 'Capital deserves a higher standard.',
@@ -228,43 +257,9 @@ export function filterDisciplines(
   return disciplines.filter((item) => item.id === category);
 }
 
-export function validateWaitlistForm(
-  values: WaitlistFormValues
-): WaitlistValidationResult {
-  const errors: Partial<Record<keyof WaitlistFormValues, string>> = {};
-
-  if (!values.fullName || values.fullName.trim().length < 2) {
-    errors.fullName = 'Please enter your full name (at least 2 characters).';
+export function buildContactMailto(subject?: string): string {
+  if (!subject || !subject.trim()) {
+    return `mailto:${CONTACT_EMAIL}`;
   }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  if (!values.email || !emailRegex.test(values.email.trim())) {
-    errors.email = 'Please provide a valid email address.';
-  }
-
-  if (!values.jurisdiction || values.jurisdiction.trim().length < 2) {
-    errors.jurisdiction = 'Please indicate your country or jurisdiction.';
-  }
-
-  if (!values.message || values.message.trim().length < 12) {
-    errors.message =
-      'Please share a brief statement of your interest (at least 12 characters).';
-  }
-
-  if (!values.acknowledgedNotice) {
-    errors.acknowledgedNotice =
-      'Please confirm that you understand this application is an expression of interest only.';
-  }
-
-  return {
-    isValid: Object.keys(errors).length === 0,
-    errors,
-  };
-}
-
-export function generateWaitlistReference(
-  timestampMs: number = Date.now()
-): string {
-  const suffix = String(timestampMs).slice(-5);
-  return `XDC-PA-${suffix}`;
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject.trim())}`;
 }

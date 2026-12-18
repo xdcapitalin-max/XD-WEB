@@ -66,18 +66,18 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Waiting List Primary Action + Mobile Menu Trigger */}
+        {/* Zone 3: Contact Primary Action + Mobile Menu Trigger */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={() => handleSelectPage('private-access')}
+            onClick={() => handleSelectPage('contact')}
             className={`hidden sm:inline-flex items-center justify-center rounded-full border px-5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C27A] ${
-              activePage === 'private-access'
+              activePage === 'contact'
                 ? 'border-[#E8C27A] bg-[#F3D38C] text-[#08150D]'
                 : 'border-[#E8C27A]/45 bg-white/5 text-white hover:bg-[#F3D38C] hover:border-[#F3D38C] hover:text-[#08150D]'
             }`}
           >
-            Apply for Waiting List
+            Contact Us
           </button>
           <button
             type="button"
@@ -117,10 +117,10 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             })}
             <button
               type="button"
-              onClick={() => handleSelectPage('private-access')}
+              onClick={() => handleSelectPage('contact')}
               className="mt-2 w-full rounded-lg bg-[#F3D38C] px-4 py-2.5 text-sm font-semibold text-[#08150D] text-center cursor-pointer"
             >
-              Apply for Waiting List
+              Contact Us
             </button>
           </nav>
         </div>

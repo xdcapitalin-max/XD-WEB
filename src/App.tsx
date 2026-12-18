@@ -5,7 +5,7 @@ import { HomePage } from './pages/HomePage';
 import { PhilosophyPage } from './pages/PhilosophyPage';
 import { WhatWeDoPage } from './pages/WhatWeDoPage';
 import { AboutPage } from './pages/AboutPage';
-import { PrivateAccessPage } from './pages/PrivateAccessPage';
+import { ContactPage } from './pages/ContactPage';
 import { BRAND_STATEMENTS } from './utils/finance';
 import {
   PRIMARY_NAV_ITEMS,
@@ -55,7 +55,7 @@ export default function App() {
             <WhatWeDoPage onNavigate={handleNavigate} />
           )}
           {activePage === 'about' && <AboutPage onNavigate={handleNavigate} />}
-          {activePage === 'private-access' && <PrivateAccessPage />}
+          {activePage === 'contact' && <ContactPage />}
         </div>
       </main>
 

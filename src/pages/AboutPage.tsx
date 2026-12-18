@@ -249,7 +249,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <div className="pt-4">
               <button
                 type="button"
-                onClick={() => onNavigate('private-access')}
+                onClick={() => onNavigate('contact')}
                 className="inline-flex items-center gap-2 rounded-full bg-[#F3D38C] px-7 py-3 text-sm font-semibold text-[#08150D] transition-colors hover:bg-[#FAF0D2] cursor-pointer"
               >
                 <span>Connect With XD CAPITAL</span>

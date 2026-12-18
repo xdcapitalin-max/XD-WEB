@@ -55,7 +55,7 @@ export function FloatingCrystalStar({
     >
       <svg
         viewBox="0 0 120 120"
-        className="h-full w-full drop-shadow-[0_18px_28px_rgba(4,16,10,0.6)]"
+        className="h-full w-full"
       >
         <defs>
           <radialGradient id={`starGrad-${variant}`} cx="36%" cy="32%" r="70%">
@@ -111,7 +111,7 @@ export function FloatingGlassCoin({
     >
       <svg
         viewBox="0 0 100 100"
-        className="h-full w-full drop-shadow-[0_20px_30px_rgba(4,15,9,0.65)]"
+        className="h-full w-full"
       >
         <defs>
           <linearGradient id="coinRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">

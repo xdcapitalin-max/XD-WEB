@@ -73,12 +73,16 @@ export function ShowcaseChevron3DCanvas({
       }
     })();
 
+    const isCompactMobile =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      window.innerWidth < 768;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
+        antialias: !isSoftwareGl && !isCompactMobile,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: isCompactMobile ? 'default' : 'high-performance',
       });
     } catch {
       return;
@@ -88,9 +92,13 @@ export function ShowcaseChevron3DCanvas({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.22;
     renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+      isSoftwareGl
+        ? 1
+        : isCompactMobile
+        ? Math.min(window.devicePixelRatio || 1, 1.35)
+        : Math.min(window.devicePixelRatio || 1, 1.75)
     );
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.enabled = !isSoftwareGl && !isCompactMobile;
 
     const w0 = mountEl.clientWidth || 720;
     const h0 = mountEl.clientHeight || 560;
@@ -162,8 +170,8 @@ export function ShowcaseChevron3DCanvas({
       clearcoat: 1.0,
       clearcoatRoughness: 0.05,
       transparent: true,
-      opacity: isSoftwareGl ? 0.58 : 0.42,
-      transmission: isSoftwareGl ? 0 : 0.65,
+      opacity: isSoftwareGl || isCompactMobile ? 0.56 : 0.42,
+      transmission: isSoftwareGl || isCompactMobile ? 0 : 0.65,
       ior: 1.5,
       depthWrite: false,
     });
@@ -284,8 +292,9 @@ export function ShowcaseChevron3DCanvas({
     }
 
     const rings: THREE.Mesh[] = [];
+    const ringSegs = isCompactMobile ? 56 : 96;
     ringDefs.forEach((def) => {
-      const rGeo = new THREE.TorusGeometry(def.radius, def.tube, 14, 96);
+      const rGeo = new THREE.TorusGeometry(def.radius, def.tube, 12, ringSegs);
       disposableGeometries.push(rGeo);
       const rMesh = new THREE.Mesh(rGeo, def.mat);
       rMesh.rotation.set(def.rx, def.ry, 0);
@@ -316,6 +325,7 @@ export function ShowcaseChevron3DCanvas({
     }
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       const rect = mountEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -480,7 +490,7 @@ export function ShowcaseChevron3DCanvas({
       ref={mountRef}
       data-testid="showcase-chevron-3d-canvas"
       aria-label="Interactive 3D illuminated XD CAPITAL crystal vault chambers and orbiting sunlit rings"
-      className="h-full w-full select-none cursor-grab"
+      className="h-full w-full select-none cursor-grab touch-pan-y"
     />
   );
 }

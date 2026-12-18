@@ -165,13 +165,35 @@
 }
 
 .xd-card-3d {
-  transform-style: preserve-3d;
-  transition: transform 420ms var(--ease-xd), border-color 300ms ease, box-shadow 420ms var(--ease-xd);
+  transition: transform 380ms var(--ease-xd), border-color 260ms ease, box-shadow 380ms var(--ease-xd);
 }
 
-.xd-card-3d:hover {
-  transform: perspective(1200px) translate3d(0, -6px, 18px) rotateX(3.5deg) rotateY(-2deg);
-  box-shadow: 0 28px 65px -20px rgba(4, 14, 9, 0.75), 0 0 36px -12px rgba(232, 194, 122, 0.22);
+@media (min-width: 768px) {
+  .xd-card-3d {
+    transform-style: preserve-3d;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xd-card-3d:hover {
+    transform: perspective(1200px) translate3d(0, -6px, 18px) rotateX(3.5deg) rotateY(-2deg);
+    box-shadow: 0 28px 65px -20px rgba(4, 14, 9, 0.75), 0 0 36px -12px rgba(232, 194, 122, 0.22);
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .xd-float-slow,
+  .xd-float-tilt {
+    animation-duration: 9.5s;
+  }
+
+  .xd-page-enter-3d {
+    animation-duration: 0.42s;
+  }
+
+  .xd-stagger-3d {
+    animation-duration: 0.48s;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
