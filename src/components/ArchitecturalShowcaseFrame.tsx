@@ -40,21 +40,21 @@ export function ArchitecturalShowcaseFrame({
         </defs>
       </svg>
 
-      {/* Outer diagonal 3D architectural backdrop facets */}
+      {/* Outer diagonal 3D architectural backdrop facets in crisp pearl-white & champagne-alabaster */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <div
-          className="absolute -left-24 top-0 h-full w-[58%] origin-top-left bg-gradient-to-br from-[#0F4428] via-[#092917] to-[#04120B]"
+          className="absolute -left-24 top-0 h-full w-[58%] origin-top-left bg-gradient-to-br from-[#EFEFF2] via-[#F7F7F9] to-[#FFFFFF]"
           style={{ clipPath: 'polygon(0 0, 74% 0, 32% 100%, 0% 100%)' }}
         />
         <div
-          className="absolute right-0 top-0 h-full w-[62%] bg-gradient-to-tl from-[#124529] via-[#0C2D1B] to-[#05150D]"
+          className="absolute right-0 top-0 h-full w-[62%] bg-gradient-to-tl from-[#ECECEF] via-[#F5F5F7] to-[#FFFFFF]"
           style={{ clipPath: 'polygon(58% 0, 100% 0, 100% 100%, 18% 100%)' }}
         />
         <div
-          className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-[#E8C27A]/16 via-[#D9E5D2]/10 to-transparent"
+          className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-[#D4AF37]/12 via-[#E4E4E7]/18 to-transparent"
           style={{
             clipPath:
               'polygon(16% 0, 86% 0, 56% 52%, 82% 100%, 24% 100%, 48% 52%)',
@@ -65,20 +65,13 @@ export function ArchitecturalShowcaseFrame({
       {/* Centered Elevated Presentation Frame */}
       <div className="relative mx-auto max-w-[1220px] px-5 md:px-10">
         <Scroll3DSlide>
-          <div className="relative overflow-hidden rounded-sm border border-[#E8C27A]/30 bg-gradient-to-br from-[#F3F6EE] via-[#E5EDE0] to-[#D1DEC9] shadow-[0_42px_95px_-18px_rgba(2,14,7,0.84)] min-h-[540px] md:min-h-[610px]">
+          <div className="relative overflow-hidden rounded-3xl border border-black/14 bg-white/40 backdrop-blur-md md:backdrop-blur-2xl shadow-[0_32px_80px_-22px_rgba(9,9,11,0.2),inset_0_2px_1.5px_rgba(255,255,255,0.98),inset_2px_0_1.5px_rgba(255,255,255,0.86),inset_0_-2px_1.5px_rgba(255,255,255,0.9),inset_0_0_22px_2px_rgba(15,23,42,0.1)] min-h-[540px] md:min-h-[610px]">
             {/* Desktop Chevron 3D Portal */}
             <div
               className="hidden md:block absolute inset-0"
               style={{ clipPath: 'url(#xdChevronMask)' }}
             >
-              <div className="relative h-full w-full bg-gradient-to-br from-[#0F3922] via-[#082113] to-[#041009]">
-                <img
-                  src="/assets/aistudio/Gemini_Generated_Image__1__b5f2a171.png"
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-20 mix-blend-screen"
-                />
+              <div className="relative h-full w-full bg-gradient-to-br from-[#EFEFF3] via-[#E6E7EC] to-[#DCDDE4]">
                 <div className="relative h-full w-full pl-[22%]">
                   <ShowcaseChevron3DCanvas mode={sceneMode} />
                 </div>
@@ -88,11 +81,11 @@ export function ArchitecturalShowcaseFrame({
             {/* Subtle top chevron accent sliver */}
             <div
               aria-hidden="true"
-              className="hidden md:block pointer-events-none absolute inset-0 bg-gradient-to-b from-[#B89042] to-[#124529]"
+              className="hidden md:block pointer-events-none absolute inset-0 bg-gradient-to-b from-[#D4AF37] to-[#27272A]"
               style={{ clipPath: 'url(#xdTopNotchMask)' }}
             />
 
-            {/* Foreground Layout Grid (no z-index isolation so mix-blend-multiply blends cleanly) */}
+            {/* Foreground Layout Grid */}
             <div className="relative flex min-h-[540px] md:min-h-[610px] flex-col justify-between p-7 sm:p-10 md:p-14 pointer-events-none">
               {/* Top Row */}
               <div className="flex items-center justify-between">
@@ -103,7 +96,7 @@ export function ArchitecturalShowcaseFrame({
                   type="button"
                   onClick={() => onNavigate('what-we-do')}
                   aria-label="Explore What We Do"
-                  className="pointer-events-auto hidden md:flex flex-col gap-1.5 p-2 text-[#1D3E2B] hover:text-[#0B2214] transition-colors cursor-pointer"
+                  className="pointer-events-auto hidden md:flex flex-col gap-1.5 p-2 text-[#27272A] hover:text-black transition-colors cursor-pointer"
                 >
                   <span className="block h-[1.5px] w-6 bg-current" />
                   <span className="block h-[1.5px] w-6 bg-current" />
@@ -115,13 +108,13 @@ export function ArchitecturalShowcaseFrame({
               <div className="my-6 max-w-[385px] space-y-4 pointer-events-auto">
                 <h2
                   id="home-intro-heading"
-                  className="font-display tracking-tight leading-[1.14] text-2xl sm:text-[32px] font-semibold text-[#0A1F13]"
+                  className="font-display tracking-tight leading-[1.14] text-2xl sm:text-[32px] font-semibold text-black"
                   style={{ textWrap: 'balance' }}
                 >
                   An independent perspective on capital.
                 </h2>
 
-                <div className="space-y-3 text-[13px] leading-relaxed text-[#2F4B3B] max-w-[335px]">
+                <div className="space-y-3 text-[13px] leading-relaxed text-[#3F3F46] max-w-[335px]">
                   <p>
                     Financial markets are constantly evolving. Opportunities
                     emerge, industries transform, and economic conditions shift.
@@ -140,7 +133,7 @@ export function ArchitecturalShowcaseFrame({
               </div>
 
               {/* Mobile 3D Stage */}
-              <div className="md:hidden relative h-[250px] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F3922] via-[#082113] to-[#041009] pointer-events-auto mb-6">
+              <div className="md:hidden relative h-[250px] w-full overflow-hidden rounded-2xl border border-black/14 bg-gradient-to-br from-[#F1F1F4]/60 via-[#E6E7EC]/45 to-[#DCDDE4]/60 shadow-[inset_0_1.5px_1.5px_rgba(255,255,255,0.95),inset_0_-1.5px_1.5px_rgba(255,255,255,0.85),inset_0_0_14px_rgba(15,23,42,0.09)] pointer-events-auto mb-6">
                 <ShowcaseChevron3DCanvas mode={sceneMode} />
               </div>
 
@@ -161,16 +154,16 @@ export function ArchitecturalShowcaseFrame({
                         aria-pressed={active}
                         className={`group flex items-center gap-3 text-left text-xs font-semibold tracking-[0.04em] transition-colors cursor-pointer ${
                           active
-                            ? 'text-[#0B2214]'
-                            : 'text-[#557161] hover:text-[#0B2214]'
+                            ? 'text-black'
+                            : 'text-[#52525B] hover:text-black'
                         }`}
                       >
                         <span
                           aria-hidden="true"
                           className={`block h-[1px] transition-all duration-200 ${
                             active
-                              ? 'w-6 bg-[#14532D]'
-                              : 'w-3 bg-[#7D9687] group-hover:w-5'
+                              ? 'w-6 bg-black'
+                              : 'w-3 bg-[#71717A] group-hover:w-5'
                           }`}
                         />
                         <span>{item.label}</span>
@@ -180,30 +173,30 @@ export function ArchitecturalShowcaseFrame({
                 </div>
 
                 <div className="flex flex-col items-start sm:items-end gap-3">
-                  <div className="flex flex-col sm:items-end gap-1.5 text-xs font-semibold text-[#2E4D3C]">
+                  <div className="flex flex-col sm:items-end gap-1.5 text-xs font-semibold text-[#27272A]">
                     <button
                       type="button"
                       onClick={() => onNavigate('philosophy')}
-                      className="hover:text-[#0B2214] transition-colors cursor-pointer"
+                      className="hover:text-black transition-colors cursor-pointer"
                     >
                       Our Philosophy
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigate('what-we-do')}
-                      className="hover:text-[#0B2214] transition-colors cursor-pointer"
+                      className="hover:text-black transition-colors cursor-pointer"
                     >
                       What We Do
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigate('contact')}
-                      className="hover:text-[#0B2214] transition-colors cursor-pointer"
+                      className="hover:text-black transition-colors cursor-pointer"
                     >
                       Contact
                     </button>
                   </div>
-                  <div className="text-[11px] text-[#557161]">
+                  <div className="text-[11px] text-[#52525B]">
                     XD CAPITAL · Origin: India
                   </div>
                 </div>

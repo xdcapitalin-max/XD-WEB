@@ -20,7 +20,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E8C27A]/15 bg-[#07110B]/92 backdrop-blur-md text-white">
+    <header className="sticky top-0 z-40 border-b border-black/10 bg-white/92 backdrop-blur-md text-[#09090B]">
       <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-6 px-6 py-3.5 md:px-10">
         {/* Zone 1: XD CAPITAL Wordmark */}
         <a
@@ -29,10 +29,10 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             e.preventDefault();
             handleSelectPage('home');
           }}
-          className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8C27A]"
+          className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8862D]"
           aria-label="XD CAPITAL Home"
         >
-          <XdCapitalLogo variant="light" size="sm" />
+          <XdCapitalLogo variant="dark" size="sm" />
         </a>
 
         {/* Zone 2: Exact 5 Primary Navigation Links */}
@@ -48,17 +48,17 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
                   e.preventDefault();
                   handleSelectPage(item.id);
                 }}
-                className={`relative py-1 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8C27A] ${
+                className={`relative py-1 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8862D] ${
                   isActive
-                    ? 'text-white'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'text-black font-semibold'
+                    : 'text-[#52525B] hover:text-black'
                 }`}
               >
                 {item.label}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#E8C27A]"
+                    className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#B8862D]"
                   />
                 )}
               </a>
@@ -71,10 +71,10 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
           <button
             type="button"
             onClick={() => handleSelectPage('contact')}
-            className={`hidden sm:inline-flex items-center justify-center rounded-full border px-5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C27A] ${
+            className={`hidden sm:inline-flex items-center justify-center rounded-full border px-5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8862D] ${
               activePage === 'contact'
-                ? 'border-[#E8C27A] bg-[#F3D38C] text-[#08150D]'
-                : 'border-[#E8C27A]/45 bg-white/5 text-white hover:bg-[#F3D38C] hover:border-[#F3D38C] hover:text-[#08150D]'
+                ? 'border-black bg-black text-white'
+                : 'border-black/20 bg-white text-black hover:bg-black hover:border-black hover:text-white'
             }`}
           >
             Contact Us
@@ -84,7 +84,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex lg:hidden items-center justify-center rounded-lg border border-white/20 p-2 text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="inline-flex lg:hidden items-center justify-center rounded-lg border border-black/15 p-2 text-black hover:bg-black/5 transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -92,7 +92,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden border-t border-white/10 bg-[#07110B] px-6 py-4">
+        <div className="lg:hidden border-t border-black/10 bg-white px-6 py-4">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             {PRIMARY_NAV_ITEMS.map((item) => {
               const isActive = activePage === item.id;
@@ -107,8 +107,8 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
                   }}
                   className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#E8C27A]/15 text-[#F3D38C]'
-                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                      ? 'bg-black/5 text-black font-semibold'
+                      : 'text-[#52525B] hover:bg-black/5 hover:text-black'
                   }`}
                 >
                   {item.label}
@@ -118,7 +118,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             <button
               type="button"
               onClick={() => handleSelectPage('contact')}
-              className="mt-2 w-full rounded-lg bg-[#F3D38C] px-4 py-2.5 text-sm font-semibold text-[#08150D] text-center cursor-pointer"
+              className="mt-2 w-full rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white text-center cursor-pointer"
             >
               Contact Us
             </button>

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   computeHeroParallax3D,
+  computeRocketPose,
   computeSectionSlide3D,
   getMarketCameraPreset,
   latLonToSphereXYZ,
@@ -45,4 +46,28 @@ test('latLonToSphereXYZ places points accurately at sphere radius', () => {
   const [x, y, z] = latLonToSphereXYZ(19.07, 72.87, 1.56);
   const magnitude = Math.sqrt(x * x + y * y + z * z);
   assert.ok(Math.abs(magnitude - 1.56) < 0.0001);
+});
+
+test('computeRocketPose anchors on the right-hand side and ascends upward till the end of scroll', () => {
+  const start = computeRocketPose(0, false);
+  const mid = computeRocketPose(0.5, false);
+  const end = computeRocketPose(1, false);
+  const mobileStart = computeRocketPose(0, true);
+  const mobileEnd = computeRocketPose(1, true);
+
+  // Right-hand side anchor on both desktop and mobile
+  assert.ok(start.xViewportPercent > 90);
+  assert.equal(start.xViewportPercent, end.xViewportPercent);
+  assert.equal(mobileStart.xViewportPercent, 88);
+
+  // Strictly ascends upward (smaller yViewportPercent) from start -> mid -> end
+  assert.ok(start.yViewportPercent >= 80);
+  assert.ok(mid.yViewportPercent < start.yViewportPercent);
+  assert.ok(end.yViewportPercent < mid.yViewportPercent);
+  assert.ok(end.yViewportPercent <= 20);
+  assert.ok(mobileEnd.yViewportPercent < mobileStart.yViewportPercent);
+
+  assert.equal(start.altitudePercent, 0);
+  assert.equal(end.altitudePercent, 100);
+  assert.equal(end.activeChapterIndex, 4);
 });

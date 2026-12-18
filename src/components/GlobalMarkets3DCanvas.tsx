@@ -17,14 +17,14 @@ interface CapitalHubSpec {
 }
 
 const CAPITAL_HUBS: CapitalHubSpec[] = [
-  { city: 'Mumbai', lat: 19.07, lon: 72.87, color: 0xf3d38c, ring: 0 },
-  { city: 'Singapore', lat: 1.35, lon: 103.82, color: 0x34d399, ring: 0 },
-  { city: 'Tokyo', lat: 35.67, lon: 139.65, color: 0x6ee7b7, ring: 0 },
-  { city: 'London', lat: 51.5, lon: -0.12, color: 0xe8c27a, ring: 1 },
-  { city: 'Zurich', lat: 47.37, lon: 8.54, color: 0xe8c27a, ring: 1 },
-  { city: 'Frankfurt', lat: 50.11, lon: 8.68, color: 0x34d399, ring: 1 },
-  { city: 'Riyadh', lat: 24.71, lon: 46.67, color: 0x6ee7b7, ring: 2 },
-  { city: 'New York', lat: 40.71, lon: -74.0, color: 0xf3d38c, ring: 2 },
+  { city: 'Mumbai', lat: 19.07, lon: 72.87, color: 0xc89b3c, ring: 0 },
+  { city: 'Singapore', lat: 1.35, lon: 103.82, color: 0x059669, ring: 0 },
+  { city: 'Tokyo', lat: 35.67, lon: 139.65, color: 0x18181b, ring: 0 },
+  { city: 'London', lat: 51.5, lon: -0.12, color: 0xc89b3c, ring: 1 },
+  { city: 'Zurich', lat: 47.37, lon: 8.54, color: 0xb45309, ring: 1 },
+  { city: 'Frankfurt', lat: 50.11, lon: 8.68, color: 0x18181b, ring: 1 },
+  { city: 'Riyadh', lat: 24.71, lon: 46.67, color: 0x059669, ring: 2 },
+  { city: 'New York', lat: 40.71, lon: -74.0, color: 0xc89b3c, ring: 2 },
 ];
 
 const ARC_PAIRS: Array<[number, number]> = [
@@ -50,14 +50,14 @@ function createGlobeSurfaceTexture(maxAniso: number): THREE.CanvasTexture {
 
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0, '#091810');
-    grad.addColorStop(0.5, '#0F2619');
-    grad.addColorStop(1, '#07120C');
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.5, '#f1f1f4');
+    grad.addColorStop(1, '#e2e2e7');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1024, 512);
 
     // Subtle longitude/latitude grid
-    ctx.strokeStyle = 'rgba(232, 194, 122, 0.2)';
+    ctx.strokeStyle = 'rgba(24, 24, 27, 0.14)';
     ctx.lineWidth = 1;
     for (let x = 0; x <= 1024; x += 64) {
       ctx.beginPath();
@@ -72,8 +72,8 @@ function createGlobeSurfaceTexture(maxAniso: number): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    // Subtle financial corridor dot matrix across continents
-    ctx.fillStyle = 'rgba(110, 231, 183, 0.34)';
+    // Crisp graphite financial corridor dot matrix across continents
+    ctx.fillStyle = 'rgba(24, 24, 27, 0.44)';
     const patches = [
       { cx: 290, cy: 170, rx: 88, ry: 56 }, // North America
       { cx: 515, cy: 150, rx: 66, ry: 44 }, // Europe / Nordics
@@ -199,7 +199,7 @@ export function GlobalMarkets3DCanvas({
     mountEl.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x07130c, 0.045);
+    scene.fog = new THREE.FogExp2(0xf8f8fa, 0.022);
 
     const camera = new THREE.PerspectiveCamera(
       40,
@@ -215,16 +215,16 @@ export function GlobalMarkets3DCanvas({
     scene.environment = envRT.texture;
     pmremGenerator.dispose();
 
-    // Warm/emerald studio lighting rig
-    const hemiLight = new THREE.HemisphereLight(0xfef3c7, 0x0a1c12, 0.9);
+    // Crisp architectural daylight rig
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd4d4d8, 1.25);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffe7b8, 2.3);
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.1);
     keyLight.position.set(5, 6, 5);
     keyLight.castShadow = !isSoftwareGl;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x34d399, 1.6);
+    const rimLight = new THREE.DirectionalLight(0xe4e4e7, 1.55);
     rimLight.position.set(-5, -2, -4);
     scene.add(rimLight);
 
@@ -242,7 +242,7 @@ export function GlobalMarkets3DCanvas({
     const globeTexture = createGlobeSurfaceTexture(maxAniso);
     disposableTextures.push(globeTexture);
 
-    // 1. Primary Globe Core (satin dark carbon-titanium sphere)
+    // 1. Primary Globe Core (pearl alabaster & graphite sphere)
     const sphereGeo = new THREE.SphereGeometry(
       1.55,
       isCompactMobile ? 32 : 48,
@@ -252,22 +252,22 @@ export function GlobalMarkets3DCanvas({
     const sphereMat = new THREE.MeshPhysicalMaterial({
       map: globeTexture,
       color: 0xffffff,
-      metalness: 0.55,
-      roughness: 0.34,
-      clearcoat: 0.75,
+      metalness: 0.18,
+      roughness: 0.36,
+      clearcoat: 0.65,
       clearcoatRoughness: 0.22,
     });
     disposableMaterials.push(sphereMat);
     const globeCore = new THREE.Mesh(sphereGeo, sphereMat);
     globeAssembly.add(globeCore);
 
-    // 2. Subtle outer atmospheric shell
+    // 2. Subtle outer champagne-silver atmospheric shell
     const haloGeo = new THREE.SphereGeometry(1.63, 36, 24);
     disposableGeometries.push(haloGeo);
     const haloMat = new THREE.MeshBasicMaterial({
-      color: 0x34d399,
+      color: 0xd4af37,
       transparent: true,
-      opacity: 0.09,
+      opacity: 0.08,
       side: THREE.BackSide,
       depthWrite: false,
     });
@@ -275,15 +275,15 @@ export function GlobalMarkets3DCanvas({
     const haloMesh = new THREE.Mesh(haloGeo, haloMat);
     globeAssembly.add(haloMesh);
 
-    // 3. Meridian brushed champagne-titanium lattice rings
+    // 3. Meridian brushed graphite lattice rings
     const meridianGeo = new THREE.TorusGeometry(1.57, 0.009, 10, 84);
     disposableGeometries.push(meridianGeo);
     const meridianMat = new THREE.MeshStandardMaterial({
-      color: 0xd6c396,
-      metalness: 0.88,
-      roughness: 0.24,
+      color: 0x27272a,
+      metalness: 0.85,
+      roughness: 0.26,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.36,
     });
     disposableMaterials.push(meridianMat);
 
@@ -293,14 +293,14 @@ export function GlobalMarkets3DCanvas({
       globeAssembly.add(meridian);
     }
 
-    // 4. Three Tilted Orbital Discipline Rings (Emerald & Sunlit Gold)
+    // 4. Three Tilted Orbital Discipline Rings (Champagne Gold, Obsidian, Emerald)
     const ringSpecs = [
       {
         radius: 2.15,
         tube: 0.022,
         tiltX: 0.42,
         tiltZ: -0.25,
-        color: 0x34d399,
+        color: 0xc89b3c,
         speed: 0.24,
       },
       {
@@ -308,7 +308,7 @@ export function GlobalMarkets3DCanvas({
         tube: 0.018,
         tiltX: -0.52,
         tiltZ: 0.34,
-        color: 0xe8c27a,
+        color: 0x18181b,
         speed: -0.18,
       },
       {
@@ -316,7 +316,7 @@ export function GlobalMarkets3DCanvas({
         tube: 0.016,
         tiltX: 0.16,
         tiltZ: 0.62,
-        color: 0x6ee7b7,
+        color: 0x059669,
         speed: 0.14,
       },
     ];
@@ -420,13 +420,13 @@ export function GlobalMarkets3DCanvas({
     // 6. Capital Flow Arcs & Traveling Pulse Packets (InstancedMesh)
     const arcCurves: THREE.QuadraticBezierCurve3[] = [];
     const arcMat = new THREE.MeshStandardMaterial({
-      color: 0xe8c27a,
-      emissive: 0x34d399,
-      emissiveIntensity: 0.65,
-      metalness: 0.4,
+      color: 0xb8862d,
+      emissive: 0xc89b3c,
+      emissiveIntensity: 0.35,
+      metalness: 0.45,
       roughness: 0.25,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.78,
     });
     disposableMaterials.push(arcMat);
 
@@ -447,7 +447,7 @@ export function GlobalMarkets3DCanvas({
 
     const packetCount = arcCurves.length * 4;
     const packetGeo = new THREE.SphereGeometry(0.032, 10, 10);
-    const packetMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const packetMat = new THREE.MeshBasicMaterial({ color: 0x18181b });
     disposableGeometries.push(packetGeo);
     disposableMaterials.push(packetMat);
     const packetInstances = new THREE.InstancedMesh(
@@ -669,7 +669,7 @@ export function GlobalMarkets3DCanvas({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-[#E8C27A]/20 bg-gradient-to-br from-[#07150E] via-[#0B1D13] to-[#050D08] shadow-[0_30px_90px_-24px_rgba(0,0,0,0.68)]">
+    <div className="relative overflow-hidden rounded-3xl border border-black/14 bg-gradient-to-br from-white/52 via-[#F6F7FA]/38 to-[#EAECEF]/52 shadow-[0_26px_64px_-22px_rgba(9,9,11,0.18),inset_0_2px_1.5px_rgba(255,255,255,0.98),inset_2px_0_1.5px_rgba(255,255,255,0.85),inset_0_-2px_1.5px_rgba(255,255,255,0.9),inset_0_0_20px_2px_rgba(15,23,42,0.1)]">
       {/* Unobstructed Central 3D Canvas Container */}
       <div
         ref={containerRef}
@@ -683,36 +683,36 @@ export function GlobalMarkets3DCanvas({
       />
 
       {webglUnavailable && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#07150E] text-xs text-slate-300">
+        <div className="absolute inset-0 flex items-center justify-center bg-white text-xs text-[#3F3F46]">
           3D Global Markets Preview
         </div>
       )}
 
       {/* Minimal Top-Left Spec Strip (solid/rgba surface — NO backdrop-blur over WebGL) */}
       <div className="pointer-events-none absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="rounded-lg border border-[#E8C27A]/25 bg-[#06120B]/92 px-3.5 py-2">
-          <div className="text-[11px] font-medium text-[#E8C27A]">
+        <div className="rounded-xl border border-black/14 bg-white/76 px-3.5 py-2 shadow-[0_12px_26px_-12px_rgba(9,9,11,0.16),inset_0_1.5px_1px_rgba(255,255,255,0.98),inset_0_-1.5px_1px_rgba(255,255,255,0.85),inset_0_0_10px_rgba(15,23,42,0.08)]">
+          <div className="text-[11px] font-medium text-[#9A6F18]">
             XD CAPITAL · Global Perspective
           </div>
-          <div className="mt-0.5 text-xs font-semibold text-white">
+          <div className="mt-0.5 text-xs font-semibold text-black">
             {preset.focusLabel}
           </div>
         </div>
 
-        <div className="hidden sm:block rounded-lg border border-white/15 bg-[#06120B]/92 px-3.5 py-2 text-right">
-          <div className="text-[11px] text-slate-400">Intended Focus</div>
-          <div className="mt-0.5 text-xs font-semibold text-white">
+        <div className="hidden sm:block rounded-xl border border-black/14 bg-white/76 px-3.5 py-2 text-right shadow-[0_12px_26px_-12px_rgba(9,9,11,0.16),inset_0_1.5px_1px_rgba(255,255,255,0.98),inset_0_-1.5px_1px_rgba(255,255,255,0.85),inset_0_0_10px_rgba(15,23,42,0.08)]">
+          <div className="text-[11px] text-[#52525B]">Intended Focus</div>
+          <div className="mt-0.5 text-xs font-semibold text-black">
             {category === 'All' ? 'Integrated Capital Architecture' : category}
           </div>
         </div>
       </div>
 
       {/* Bottom Interaction Hint Bar (solid/rgba surface — zero viewport center occlusion) */}
-      <div className="pointer-events-none absolute bottom-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
-        <span className="rounded-md border border-white/10 bg-[#06120B]/90 px-2.5 py-1">
+      <div className="pointer-events-none absolute bottom-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3F3F46]">
+        <span className="rounded-lg border border-black/14 bg-white/76 px-2.5 py-1 shadow-[0_10px_22px_-10px_rgba(9,9,11,0.15),inset_0_1.5px_1px_rgba(255,255,255,0.98),inset_0_-1px_1px_rgba(255,255,255,0.85),inset_0_0_8px_rgba(15,23,42,0.075)]">
           Drag globe to orbit · Scroll for 3D perspective
         </span>
-        <span className="rounded-md border border-[#E8C27A]/20 bg-[#06120B]/90 px-2.5 py-1 text-emerald-100">
+        <span className="rounded-lg border border-[#B8862D]/35 bg-white/78 px-2.5 py-1 text-black font-medium shadow-[0_10px_22px_-10px_rgba(184,134,45,0.2),inset_0_1.5px_1px_rgba(255,255,255,0.98),inset_0_-1px_1px_rgba(255,251,235,0.88),inset_0_0_8px_rgba(184,134,45,0.08)]">
           India Origin · International Ambition
         </span>
       </div>

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export type HeroMarketPillar = 'equities' | 'liquidity' | 'credit';
 
@@ -11,11 +10,11 @@ interface HeroMarkets3DCanvasProps {
 
 const PILLAR_CAMERA: Record<
   HeroMarketPillar,
-  { yaw: number; pitch: number; accentHex: number }
+  { yaw: number; pitch: number; roll: number }
 > = {
-  equities: { yaw: 0.24, pitch: 0.14, accentHex: 0x34d399 },
-  liquidity: { yaw: -0.26, pitch: 0.18, accentHex: 0xe8c27a },
-  credit: { yaw: 0.05, pitch: 0.24, accentHex: 0x6ee7b7 },
+  equities: { yaw: 0.16, pitch: 0.08, roll: -0.03 },
+  liquidity: { yaw: -0.22, pitch: 0.14, roll: 0.04 },
+  credit: { yaw: 0.34, pitch: -0.04, roll: 0.02 },
 };
 
 const HOTSPOTS: Array<{
@@ -28,121 +27,345 @@ const HOTSPOTS: Array<{
     id: 'equities',
     label: '01 · Conviction',
     metric: 'Independent Thinking',
-    posClass: 'left-[13%] top-[44%]',
+    posClass: 'left-[13%] top-[58%]',
   },
   {
     id: 'liquidity',
     label: '02 · Discipline',
     metric: 'Disciplined Capital',
-    posClass: 'left-[48%] top-[10%]',
+    posClass: 'left-[48%] top-[6%]',
   },
   {
     id: 'credit',
     label: '03 · Perspective',
     metric: 'Enduring Value',
-    posClass: 'right-[12%] top-[52%]',
+    posClass: 'right-[12%] top-[44%]',
   },
 ];
 
-function createMilledCoinGroup(
-  radius: number,
-  thickness: number,
-  rimMat: THREE.Material,
-  faceMat: THREE.Material,
-  ringMat: THREE.Material,
-  disposableGeos: THREE.BufferGeometry[]
-): THREE.Group {
-  const g = new THREE.Group();
+/**
+ * Generates high-contrast stamped metallic face bump & color maps
+ * for embossed bullion coins (engraved ring legend, shield crest, radial rays).
+ */
+function paintBullionArtwork(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  palette: {
+    fieldLight: string;
+    fieldMid: string;
+    fieldDark: string;
+    rimLight: string;
+    rimShadow: string;
+    reliefLight: string;
+    reliefShadow: string;
+    medallionBg: string;
+    textHighlight: string;
+  }
+) {
+  const cx = size / 2;
+  const cy = size / 2;
 
-  // Outer fluted milled coin body (36 radial segments mimic reeded edge speculars)
-  const bodyGeo = new THREE.CylinderGeometry(radius, radius, thickness, 36, 1);
-  disposableGeos.push(bodyGeo);
-  const bodyMesh = new THREE.Mesh(bodyGeo, rimMat);
-  g.add(bodyMesh);
+  // Radial/diagonal brushed metallic sheen across coin field
+  const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+  bgGrad.addColorStop(0, palette.fieldLight);
+  bgGrad.addColorStop(0.48, palette.fieldMid);
+  bgGrad.addColorStop(1, palette.fieldDark);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, size, size);
 
-  // Subtle recessed inner medallion disc
-  const faceGeo = new THREE.CylinderGeometry(
-    radius * 0.78,
-    radius * 0.78,
-    thickness * 1.06,
-    32,
-    1
-  );
-  disposableGeos.push(faceGeo);
-  const faceMesh = new THREE.Mesh(faceGeo, faceMat);
-  g.add(faceMesh);
+  // Subtle concentric lathe micro-grooves
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  for (let r = 64; r < 225; r += 6) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
-  // Raised chamfered bezel collar on front and back
-  const ringGeo = new THREE.TorusGeometry(radius * 0.94, thickness * 0.2, 12, 48);
-  disposableGeos.push(ringGeo);
-  const topRing = new THREE.Mesh(ringGeo, ringMat);
-  topRing.rotation.x = Math.PI / 2;
-  topRing.position.y = thickness * 0.45;
-  g.add(topRing);
+  // Stepped dark-bright engraved inner track
+  ctx.strokeStyle = palette.rimShadow;
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 182, 0, Math.PI * 2);
+  ctx.stroke();
 
-  const botRing = new THREE.Mesh(ringGeo, ringMat);
-  botRing.rotation.x = Math.PI / 2;
-  botRing.position.y = -thickness * 0.45;
-  g.add(botRing);
+  ctx.strokeStyle = palette.rimLight;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 177, 0, Math.PI * 2);
+  ctx.stroke();
 
-  return g;
+  // Radial guilloche sun rays
+  ctx.strokeStyle = palette.reliefShadow;
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 56; i++) {
+    const a = (i * Math.PI * 2) / 56;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 62, cy + Math.sin(a) * 62);
+    ctx.lineTo(cx + Math.cos(a) * 172, cy + Math.sin(a) * 172);
+    ctx.stroke();
+  }
+
+  // Embossed architectural shield centerpiece with drop shadow edge
+  ctx.save();
+  ctx.shadowColor = palette.rimShadow;
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 3;
+  ctx.shadowOffsetY = 4;
+  const shieldGrad = ctx.createLinearGradient(cx - 80, cy - 110, cx + 80, cy + 120);
+  shieldGrad.addColorStop(0, palette.reliefLight);
+  shieldGrad.addColorStop(0.55, palette.fieldLight);
+  shieldGrad.addColorStop(1, palette.reliefShadow);
+  ctx.fillStyle = shieldGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 122);
+  ctx.lineTo(cx + 92, cy - 22);
+  ctx.lineTo(cx + 64, cy + 102);
+  ctx.lineTo(cx, cy + 132);
+  ctx.lineTo(cx - 64, cy + 102);
+  ctx.lineTo(cx - 92, cy - 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Recessed circular seal + crisp stamped 'XD' bullion hallmark
+  ctx.fillStyle = palette.medallionBg;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = palette.rimLight;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = palette.textHighlight;
+  ctx.font = 'bold 50px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('XD', cx, cy + 2);
+
+  // Outer raised rim collar
+  const rimGrad = ctx.createLinearGradient(0, 0, size, size);
+  rimGrad.addColorStop(0, palette.rimLight);
+  rimGrad.addColorStop(0.5, palette.fieldMid);
+  rimGrad.addColorStop(1, palette.rimShadow);
+  ctx.strokeStyle = rimGrad;
+  ctx.lineWidth = 26;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 236, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Circular stamped bullion legend around perimeter
+  const legend = '• XD CAPITAL • RESERVE BULLION • HIGHER STANDARD ';
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = palette.textHighlight;
+  ctx.font = 'bold 18px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const rText = 205;
+  for (let i = 0; i < legend.length; i++) {
+    const angle = (i / legend.length) * Math.PI * 2;
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.fillText(legend[i], 0, -rText);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Fine reeded collar beads
+  ctx.fillStyle = palette.textHighlight;
+  for (let i = 0; i < 64; i++) {
+    const a = (i * Math.PI * 2) / 64;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * 180, cy + Math.sin(a) * 180, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
-function createCrystalAsterisk(
-  spokeLength: number,
-  spokeRadius: number,
-  glassMat: THREE.Material,
-  coreMat: THREE.Material,
-  disposableGeos: THREE.BufferGeometry[]
-): THREE.Group {
-  const g = new THREE.Group();
-  const cylGeo = new THREE.CylinderGeometry(
-    spokeRadius,
-    spokeRadius,
-    spokeLength,
-    18
-  );
-  const capGeo = new THREE.SphereGeometry(spokeRadius, 16, 14);
-  const coreGeo = new THREE.SphereGeometry(spokeRadius * 1.35, 18, 16);
-  disposableGeos.push(cylGeo, capGeo, coreGeo);
+function createCoinFaceTextures(maxAnisotropy: number): {
+  silverAlbedoMap: THREE.CanvasTexture;
+  goldAlbedoMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+  const cx = size / 2;
+  const cy = size / 2;
 
-  // Three intersecting rounded capsule bars (6 rounded spokes)
-  const orientations: Array<[number, number, number]> = [
-    [0, 0, 0],
-    [0, 0, Math.PI / 3],
-    [0, 0, -Math.PI / 3],
-  ];
+  const silverCanvas = document.createElement('canvas');
+  silverCanvas.width = size;
+  silverCanvas.height = size;
+  const sCtx = silverCanvas.getContext('2d');
 
-  orientations.forEach(([rx, ry, rz]) => {
-    const spokeGroup = new THREE.Group();
-    spokeGroup.rotation.set(rx, ry, rz);
+  const goldCanvas = document.createElement('canvas');
+  goldCanvas.width = size;
+  goldCanvas.height = size;
+  const gCtx = goldCanvas.getContext('2d');
 
-    const bar = new THREE.Mesh(cylGeo, glassMat);
-    spokeGroup.add(bar);
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
 
-    const capTop = new THREE.Mesh(capGeo, glassMat);
-    capTop.position.y = spokeLength * 0.5;
-    spokeGroup.add(capTop);
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d');
 
-    const capBot = new THREE.Mesh(capGeo, glassMat);
-    capBot.position.y = -spokeLength * 0.5;
-    spokeGroup.add(capBot);
+  if (sCtx) {
+    paintBullionArtwork(sCtx, size, {
+      fieldLight: '#f1f5f9',
+      fieldMid: '#cbd5e1',
+      fieldDark: '#64748b',
+      rimLight: '#ffffff',
+      rimShadow: '#334155',
+      reliefLight: '#ffffff',
+      reliefShadow: '#475569',
+      medallionBg: '#334155',
+      textHighlight: '#f8fafc',
+    });
+  }
 
-    g.add(spokeGroup);
-  });
+  if (gCtx) {
+    paintBullionArtwork(gCtx, size, {
+      fieldLight: '#fef08a',
+      fieldMid: '#eab308',
+      fieldDark: '#a16207',
+      rimLight: '#fffbeb',
+      rimShadow: '#713f12',
+      reliefLight: '#fef9c3',
+      reliefShadow: '#854d0e',
+      medallionBg: '#713f12',
+      textHighlight: '#fffdf2',
+    });
+  }
 
-  // Fourth tilted diagonal axis for authentic 3D sculptural depth
-  const depthSpoke = new THREE.Group();
-  depthSpoke.rotation.set(Math.PI / 2.2, 0.35, 0);
-  const depthBar = new THREE.Mesh(cylGeo, glassMat);
-  depthBar.scale.set(0.9, 0.85, 0.9);
-  depthSpoke.add(depthBar);
-  g.add(depthSpoke);
+  if (bCtx && rCtx) {
+    bCtx.fillStyle = '#242424';
+    bCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = '#222222';
+    rCtx.fillRect(0, 0, size, size);
 
-  const core = new THREE.Mesh(coreGeo, coreMat);
-  g.add(core);
+    bCtx.strokeStyle = '#ffffff';
+    bCtx.lineWidth = 26;
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, 236, 0, Math.PI * 2);
+    bCtx.stroke();
 
-  return g;
+    bCtx.strokeStyle = '#d4d4d4';
+    bCtx.lineWidth = 6;
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, 180, 0, Math.PI * 2);
+    bCtx.stroke();
+
+    bCtx.strokeStyle = '#858585';
+    bCtx.lineWidth = 2.4;
+    for (let i = 0; i < 56; i++) {
+      const a = (i * Math.PI * 2) / 56;
+      bCtx.beginPath();
+      bCtx.moveTo(cx + Math.cos(a) * 62, cy + Math.sin(a) * 62);
+      bCtx.lineTo(cx + Math.cos(a) * 174, cy + Math.sin(a) * 174);
+      bCtx.stroke();
+    }
+
+    bCtx.fillStyle = '#eeeeee';
+    bCtx.beginPath();
+    bCtx.moveTo(cx, cy - 122);
+    bCtx.lineTo(cx + 92, cy - 22);
+    bCtx.lineTo(cx + 64, cy + 102);
+    bCtx.lineTo(cx, cy + 132);
+    bCtx.lineTo(cx - 64, cy + 102);
+    bCtx.lineTo(cx - 92, cy - 22);
+    bCtx.closePath();
+    bCtx.fill();
+
+    rCtx.fillStyle = '#848484';
+    rCtx.beginPath();
+    rCtx.moveTo(cx, cy - 122);
+    rCtx.lineTo(cx + 92, cy - 22);
+    rCtx.lineTo(cx + 64, cy + 102);
+    rCtx.lineTo(cx, cy + 132);
+    rCtx.lineTo(cx - 64, cy + 102);
+    rCtx.lineTo(cx - 92, cy - 22);
+    rCtx.closePath();
+    rCtx.fill();
+
+    bCtx.fillStyle = '#3c3c3c';
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, 52, 0, Math.PI * 2);
+    bCtx.fill();
+
+    bCtx.fillStyle = '#ffffff';
+    bCtx.font = 'bold 50px Georgia, serif';
+    bCtx.textAlign = 'center';
+    bCtx.textBaseline = 'middle';
+    bCtx.fillText('XD', cx, cy + 2);
+
+    const legend = '• XD CAPITAL • RESERVE BULLION • HIGHER STANDARD ';
+    bCtx.save();
+    bCtx.translate(cx, cy);
+    bCtx.fillStyle = '#fafafa';
+    bCtx.font = 'bold 18px monospace';
+    bCtx.textAlign = 'center';
+    bCtx.textBaseline = 'middle';
+    const rText = 205;
+    for (let i = 0; i < legend.length; i++) {
+      const angle = (i / legend.length) * Math.PI * 2;
+      bCtx.save();
+      bCtx.rotate(angle);
+      bCtx.fillText(legend[i], 0, -rText);
+      bCtx.restore();
+    }
+    bCtx.restore();
+  }
+
+  const silverAlbedoMap = new THREE.CanvasTexture(silverCanvas);
+  silverAlbedoMap.colorSpace = THREE.SRGBColorSpace;
+  silverAlbedoMap.anisotropy = maxAnisotropy;
+
+  const goldAlbedoMap = new THREE.CanvasTexture(goldCanvas);
+  goldAlbedoMap.colorSpace = THREE.SRGBColorSpace;
+  goldAlbedoMap.anisotropy = maxAnisotropy;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.anisotropy = maxAnisotropy;
+
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.anisotropy = maxAnisotropy;
+
+  return { silverAlbedoMap, goldAlbedoMap, bumpMap, roughnessMap };
+}
+
+/**
+ * Generates vertical reeded/milled grooves along the cylindrical coin rim.
+ */
+function createReededEdgeBumpMap(maxAnisotropy: number): THREE.CanvasTexture {
+  const width = 512;
+  const height = 32;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.fillStyle = '#333333';
+    ctx.fillRect(0, 0, width, height);
+    const teeth = 128;
+    const step = width / teeth;
+    for (let i = 0; i < teeth; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#181818';
+      ctx.fillRect(i * step, 0, step * 0.52, height);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
 }
 
 export function HeroMarkets3DCanvas({
@@ -189,18 +412,18 @@ export function HeroMarkets3DCanvas({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.24;
+    renderer.toneMappingExposure = 1.15;
     renderer.setPixelRatio(
       isSoftwareGl
         ? 1
         : isCompactMobile
         ? Math.min(window.devicePixelRatio || 1, 1.35)
-        : Math.min(window.devicePixelRatio || 1, 1.75)
+        : Math.min(window.devicePixelRatio || 1, 1.85)
     );
     renderer.shadowMap.enabled = !isSoftwareGl && !isCompactMobile;
 
     const w0 = mountEl.clientWidth || 720;
-    const h0 = mountEl.clientHeight || 340;
+    const h0 = mountEl.clientHeight || 345;
     renderer.setSize(w0, h0);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
@@ -209,253 +432,317 @@ export function HeroMarkets3DCanvas({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
-      34,
+      31,
       w0 / Math.max(h0, 1),
       0.1,
       50
     );
-    camera.position.set(0, 0.45, 7.6);
-    camera.lookAt(0, 0.05, 0);
+    camera.position.set(0, 0.04, 6.45);
+    camera.lookAt(0, 0, 0);
 
+    // Balanced slate studio environment + crisp front diffusion so flat coin faces gleam brightly without dark dead-zones
+    const studioScene = new THREE.Scene();
+    studioScene.background = new THREE.Color(0x3a4250);
+    const softboxGeo = new THREE.PlaneGeometry(1, 1);
+    const softboxes: Array<{
+      pos: [number, number, number];
+      lookAt: [number, number, number];
+      scale: [number, number];
+      color: number;
+    }> = [
+      { pos: [0.0, 0.3, 8.2], lookAt: [0, 0, 0], scale: [12.0, 8.0], color: 0xe6ecf5 },
+      { pos: [-5.5, 4.8, 5.5], lookAt: [0, 0, 0], scale: [6.0, 4.2], color: 0xffffff },
+      { pos: [-5.8, -3.4, 5.2], lookAt: [0, 0, 0], scale: [5.5, 3.6], color: 0xdbe4ef },
+      { pos: [5.2, 3.8, 5.5], lookAt: [0, 0, 0], scale: [5.0, 3.4], color: 0xfef3c7 },
+      { pos: [5.6, -3.5, 5.0], lookAt: [0, 0, 0], scale: [5.4, 3.8], color: 0xfde047 },
+      { pos: [0.0, 6.0, -4.5], lookAt: [0, 0, 0], scale: [9.0, 3.5], color: 0xe2e8f0 },
+    ];
+    const softboxMats: THREE.MeshBasicMaterial[] = [];
+    softboxes.forEach((sb) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: sb.color,
+        side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(softboxGeo, mat);
+      mesh.position.set(...sb.pos);
+      mesh.scale.set(sb.scale[0], sb.scale[1], 1);
+      mesh.lookAt(...sb.lookAt);
+      studioScene.add(mesh);
+      softboxMats.push(mat);
+    });
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    const envRT = pmremGenerator.fromScene(studioScene, 0.032);
     scene.environment = envRT.texture;
     pmremGenerator.dispose();
+    softboxGeo.dispose();
+    softboxMats.forEach((m) => m.dispose());
 
-    const hemi = new THREE.HemisphereLight(0xfef3c7, 0x091911, 1.05);
+    // Crisp studio directional lights pairing platinum silver key & gentle warm gold fill
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x52525b, 1.15);
     scene.add(hemi);
 
-    const warmSunKey = new THREE.DirectionalLight(0xffe7b8, 2.75);
-    warmSunKey.position.set(4.5, 6.5, 5);
-    scene.add(warmSunKey);
+    const frontKey = new THREE.DirectionalLight(0xffffff, 2.2);
+    frontKey.position.set(-1.5, 2.5, 6.0);
+    scene.add(frontKey);
 
-    const emeraldRim = new THREE.DirectionalLight(0x34d399, 2.0);
-    emeraldRim.position.set(-5.5, 1.8, -3.8);
-    scene.add(emeraldRim);
+    const silverCoolKey = new THREE.DirectionalLight(0xf1f5f9, 2.0);
+    silverCoolKey.position.set(-5.0, 4.2, 3.8);
+    scene.add(silverCoolKey);
 
-    const topSpot = new THREE.DirectionalLight(0xffffff, 1.5);
-    topSpot.position.set(0, 7, 2);
-    scene.add(topSpot);
+    const goldWarmKey = new THREE.DirectionalLight(0xffe082, 1.65);
+    goldWarmKey.position.set(5.2, -1.8, 4.5);
+    scene.add(goldWarmKey);
 
-    const stageGroup = new THREE.Group();
-    scene.add(stageGroup);
+    const rimBack = new THREE.DirectionalLight(0xe4e4e7, 1.3);
+    rimBack.position.set(0.0, 4.2, -4.8);
+    scene.add(rimBack);
+
+    const helixGroup = new THREE.Group();
+    scene.add(helixGroup);
+
+    const maxAnisotropy = Math.min(
+      renderer.capabilities.getMaxAnisotropy?.() || 4,
+      8
+    );
+    const {
+      silverAlbedoMap,
+      goldAlbedoMap,
+      bumpMap: faceBumpMap,
+      roughnessMap: faceRoughMap,
+    } = createCoinFaceTextures(maxAnisotropy);
+    const reededEdgeBump = createReededEdgeBumpMap(maxAnisotropy);
 
     const disposableGeometries: THREE.BufferGeometry[] = [];
     const disposableMaterials: THREE.Material[] = [];
+    const disposableTextures: THREE.Texture[] = [
+      silverAlbedoMap,
+      goldAlbedoMap,
+      faceBumpMap,
+      faceRoughMap,
+      reededEdgeBump,
+    ];
 
-    // Materials tailored to deep jewel crystal glass + sunlit champagne gold + forest emerald
-    const crystalArrowMat = new THREE.MeshPhysicalMaterial({
-      color: 0x16a374,
-      emissive: 0x053d29,
-      emissiveIntensity: 0.45,
-      metalness: 0.38,
-      roughness: 0.1,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      ior: 1.56,
-      transparent: true,
-      opacity: isSoftwareGl || isCompactMobile ? 0.92 : 0.82,
-      transmission: isSoftwareGl || isCompactMobile ? 0 : 0.58,
-      thickness: 0.95,
+    // Shared bullion coin geometries
+    const coinRadius = 0.74;
+    const coinThickness = 0.088;
+    const radSegs = isCompactMobile ? 42 : 64;
+
+    const rimCylGeo = new THREE.CylinderGeometry(
+      coinRadius,
+      coinRadius,
+      coinThickness,
+      radSegs,
+      1,
+      true
+    );
+    const faceGeo = new THREE.CircleGeometry(coinRadius * 0.992, radSegs);
+    const collarGeo = new THREE.TorusGeometry(
+      coinRadius * 0.98,
+      0.017,
+      10,
+      radSegs
+    );
+    disposableGeometries.push(rimCylGeo, faceGeo, collarGeo);
+
+    // Build 19-coin twisting S-ribbon cascade with fanned silver & gold faces
+    const COIN_COUNT = 19;
+    interface CoinNode {
+      group: THREE.Group;
+      basePos: THREE.Vector3;
+      baseRot: THREE.Euler;
+      u: number;
+    }
+    const coinNodes: CoinNode[] = [];
+
+    const silverFaceMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf4f6f9,
+      map: silverAlbedoMap,
+      metalness: 0.76,
+      roughness: 0.24,
+      roughnessMap: faceRoughMap,
+      bumpMap: faceBumpMap,
+      bumpScale: 0.04,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.25,
     });
 
-    const crystalClearMat = new THREE.MeshPhysicalMaterial({
-      color: 0x134e37,
-      emissive: 0x0b2e1f,
-      emissiveIntensity: 0.35,
-      metalness: 0.52,
-      roughness: 0.11,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      ior: 1.58,
-      transparent: true,
-      opacity: isSoftwareGl || isCompactMobile ? 0.92 : 0.82,
-      transmission: isSoftwareGl || isCompactMobile ? 0 : 0.6,
+    const gunmetalSilverFaceMat = new THREE.MeshPhysicalMaterial({
+      color: 0xcbd2dc,
+      map: silverAlbedoMap,
+      metalness: 0.78,
+      roughness: 0.26,
+      roughnessMap: faceRoughMap,
+      bumpMap: faceBumpMap,
+      bumpScale: 0.04,
+      clearcoat: 0.48,
+      envMapIntensity: 1.2,
     });
 
-    const champagneGoldMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf3d38c,
-      emissive: 0x7c581c,
-      emissiveIntensity: 0.24,
-      metalness: 0.96,
-      roughness: 0.14,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
-    });
-
-    const brushedEmeraldMat = new THREE.MeshPhysicalMaterial({
-      color: 0x104731,
-      emissive: 0x064e3b,
-      emissiveIntensity: 0.4,
-      metalness: 0.65,
+    const brushedGoldFaceMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffd54f,
+      map: goldAlbedoMap,
+      emissive: 0x6b4b06,
+      emissiveIntensity: 0.16,
+      metalness: 0.74,
       roughness: 0.22,
-      clearcoat: 0.9,
+      roughnessMap: faceRoughMap,
+      bumpMap: faceBumpMap,
+      bumpScale: 0.04,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 1.35,
     });
 
-    const glowRingMat = new THREE.MeshStandardMaterial({
-      color: 0xf3d38c,
-      emissive: 0xe8c27a,
-      emissiveIntensity: 0.82,
-      metalness: 0.72,
-      roughness: 0.15,
+    const silverEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0xd0d5dd,
+      metalness: 0.88,
+      roughness: 0.24,
+      bumpMap: reededEdgeBump,
+      bumpScale: 0.04,
+      envMapIntensity: 1.3,
     });
 
-    const edgeHighlightMat = new THREE.LineBasicMaterial({
-      color: 0xfaf0d2,
-      transparent: true,
-      opacity: 0.72,
+    const goldEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0xf5c43d,
+      emissive: 0x4d3404,
+      emissiveIntensity: 0.14,
+      metalness: 0.88,
+      roughness: 0.2,
+      bumpMap: reededEdgeBump,
+      bumpScale: 0.04,
+      envMapIntensity: 1.4,
     });
 
     disposableMaterials.push(
-      crystalArrowMat,
-      crystalClearMat,
-      champagneGoldMat,
-      brushedEmeraldMat,
-      glowRingMat,
-      edgeHighlightMat
+      silverFaceMat,
+      gunmetalSilverFaceMat,
+      brushedGoldFaceMat,
+      silverEdgeMat,
+      goldEdgeMat
     );
 
-    // 1. MONUMENTAL 3D CRYSTAL UPWARD TRAJECTORY ARROW (Image 2 inspiration)
-    const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(-2.15, -0.78);
-    arrowShape.lineTo(-1.12, 0.24);
-    arrowShape.lineTo(-0.42, -0.24);
-    arrowShape.lineTo(1.12, 0.88);
-    arrowShape.lineTo(0.84, 1.24);
-    arrowShape.lineTo(2.05, 1.28);
-    arrowShape.lineTo(1.76, 0.16);
-    arrowShape.lineTo(1.44, 0.52);
-    arrowShape.lineTo(-0.42, -0.76);
-    arrowShape.lineTo(-1.12, -0.24);
-    arrowShape.lineTo(-1.82, -1.04);
-    arrowShape.closePath();
+    // Smooth S-coil spline matching the sculptural silhouette from reference
+    const cascadeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.34, 0.66, -0.68),
+      new THREE.Vector3(-1.38, 0.24, -0.22),
+      new THREE.Vector3(-1.05, -0.36, 0.34),
+      new THREE.Vector3(-0.02, 0.02, 0.06),
+      new THREE.Vector3(1.06, 0.22, -0.45),
+      new THREE.Vector3(1.3, -0.32, 0.06),
+      new THREE.Vector3(0.5, -0.58, 0.62),
+    ]);
+    const sampledPositions = cascadeCurve.getSpacedPoints(COIN_COUNT - 1);
 
-    const arrowGeo = new THREE.ExtrudeGeometry(arrowShape, {
-      depth: 0.34,
-      bevelEnabled: true,
-      bevelThickness: 0.09,
-      bevelSize: 0.075,
-      bevelSegments: 4,
-    });
-    arrowGeo.center();
-    const arrowEdgeGeo = new THREE.EdgesGeometry(arrowGeo, 26);
-    disposableGeometries.push(arrowGeo, arrowEdgeGeo);
-
-    const arrowGroup = new THREE.Group();
-    const crystalArrow = new THREE.Mesh(arrowGeo, crystalArrowMat);
-    crystalArrow.scale.set(0.95, 0.95, 0.95);
-    arrowGroup.add(crystalArrow);
-
-    const arrowEdges = new THREE.LineSegments(arrowEdgeGeo, edgeHighlightMat);
-    arrowEdges.scale.set(0.954, 0.954, 0.954);
-    arrowGroup.add(arrowEdges);
-
-    // Interior golden spine rim along arrow
-    const arrowCore = new THREE.Mesh(arrowGeo, champagneGoldMat);
-    arrowCore.scale.set(0.88, 0.88, 0.26);
-    arrowGroup.add(arrowCore);
-
-    arrowGroup.rotation.set(-0.08, -0.14, 0.04);
-    arrowGroup.position.set(0.1, 0.08, 0);
-    stageGroup.add(arrowGroup);
-
-    // 2. SUNLIT DOUBLE ORBITAL RINGS AROUND SCULPTURE (Image 3 Slide 1 inspiration)
-    const ringSegs = isCompactMobile ? 56 : 96;
-    const outerRingGeo = new THREE.TorusGeometry(2.52, 0.022, 12, ringSegs);
-    const innerRingGeo = new THREE.TorusGeometry(2.08, 0.016, 12, ringSegs);
-    disposableGeometries.push(outerRingGeo, innerRingGeo);
-
-    const outerOrbit = new THREE.Mesh(outerRingGeo, glowRingMat);
-    outerOrbit.rotation.set(1.26, 0.24, -0.14);
-    outerOrbit.position.y = -0.12;
-    stageGroup.add(outerOrbit);
-
-    const innerOrbit = new THREE.Mesh(innerRingGeo, emeraldRimMatHelper());
-    function emeraldRimMatHelper() {
-      const m = new THREE.MeshStandardMaterial({
-        color: 0x6ee7b7,
-        emissive: 0x34d399,
-        emissiveIntensity: 0.8,
-        metalness: 0.4,
-        roughness: 0.2,
-      });
-      disposableMaterials.push(m);
-      return m;
-    }
-    innerOrbit.rotation.set(1.38, -0.32, 0.18);
-    innerOrbit.position.y = -0.18;
-    stageGroup.add(innerOrbit);
-
-    // 3. FLOATING CRYSTAL-GOLD MILLED BULLION COINS + PEDESTAL STACK (Image 2 inspiration)
-    const coinConfigs = [
-      { pos: [-1.82, 0.72, 0.48], rot: [0.95, 0.35, -0.4], r: 0.44, speed: 0.75 },
-      { pos: [1.96, -0.58, 0.62], rot: [1.18, -0.48, 0.32], r: 0.5, speed: -0.65 },
-      { pos: [-0.45, -1.04, 0.78], rot: [1.05, 0.2, 0.52], r: 0.38, speed: 0.9 },
-      { pos: [0.42, 1.05, -0.38], rot: [0.88, -0.25, -0.3], r: 0.34, speed: -0.85 },
+    // Keyframe orientation knots along u=[0, 0.22, 0.42, 0.52, 0.68, 0.84, 1.0]
+    const rotKnots: Array<{ u: number; rx: number; ry: number; rz: number }> = [
+      { u: 0.0, rx: 0.32, ry: -0.22, rz: 0.18 },
+      { u: 0.22, rx: 0.26, ry: 0.16, rz: 0.1 },
+      { u: 0.42, rx: 0.38, ry: 1.06, rz: -0.28 },
+      { u: 0.52, rx: 0.2, ry: 1.52, rz: -0.6 },
+      { u: 0.68, rx: -0.24, ry: 1.88, rz: -0.34 },
+      { u: 0.84, rx: -0.28, ry: 2.66, rz: -0.14 },
+      { u: 1.0, rx: -0.22, ry: 2.98, rz: 0.12 },
     ];
 
-    const floatingCoins: Array<{
-      mesh: THREE.Group;
-      baseY: number;
-      baseRot: [number, number, number];
-      speed: number;
-    }> = [];
+    const evalRot = (u: number): [number, number, number] => {
+      for (let k = 0; k < rotKnots.length - 1; k++) {
+        const a = rotKnots[k];
+        const b = rotKnots[k + 1];
+        if (u >= a.u && u <= b.u) {
+          const t = (u - a.u) / Math.max(b.u - a.u, 0.0001);
+          const s = t * t * (3 - 2 * t);
+          return [
+            THREE.MathUtils.lerp(a.rx, b.rx, s),
+            THREE.MathUtils.lerp(a.ry, b.ry, s),
+            THREE.MathUtils.lerp(a.rz, b.rz, s),
+          ];
+        }
+      }
+      const last = rotKnots[rotKnots.length - 1];
+      return [last.rx, last.ry, last.rz];
+    };
 
-    coinConfigs.forEach((cfg) => {
-      const coin = createMilledCoinGroup(
-        cfg.r,
-        0.095,
-        champagneGoldMat,
-        crystalClearMat,
-        champagneGoldMat,
-        disposableGeometries
-      );
-      coin.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
-      coin.rotation.set(cfg.rot[0], cfg.rot[1], cfg.rot[2]);
-      stageGroup.add(coin);
-      floatingCoins.push({
-        mesh: coin,
-        baseY: cfg.pos[1],
-        baseRot: [cfg.rot[0], cfg.rot[1], cfg.rot[2]],
-        speed: cfg.speed,
+    for (let i = 0; i < COIN_COUNT; i++) {
+      const u = i / (COIN_COUNT - 1);
+      const coinGroup = new THREE.Group();
+
+      // Graduated bullion transition: left/upper wing in pure chrome silver -> center gold rims -> right/front radiant 24K gold
+      const isGoldEdge = u > 0.44;
+      const frontMat =
+        u > 0.66
+          ? brushedGoldFaceMat
+          : u < 0.2
+          ? gunmetalSilverFaceMat
+          : silverFaceMat;
+      const backMat = u >= 0.72 ? brushedGoldFaceMat : silverFaceMat;
+      const edgeMat = isGoldEdge ? goldEdgeMat : silverEdgeMat;
+
+      // 1. Reeded Cylindrical Rim (axis along Z so faces lie on +Z / -Z)
+      const cyl = new THREE.Mesh(rimCylGeo, edgeMat);
+      cyl.rotation.x = Math.PI / 2;
+      coinGroup.add(cyl);
+
+      // 2. Front Stamped Relief Face (+Z)
+      const frontFace = new THREE.Mesh(faceGeo, frontMat);
+      frontFace.position.z = coinThickness * 0.5 + 0.001;
+      coinGroup.add(frontFace);
+
+      // 3. Back Stamped Relief Face (-Z)
+      const backFace = new THREE.Mesh(faceGeo, backMat);
+      backFace.position.z = -coinThickness * 0.5 - 0.001;
+      backFace.rotation.y = Math.PI;
+      coinGroup.add(backFace);
+
+      // 4. Beveled Outer Rim Collars
+      const frontCollar = new THREE.Mesh(collarGeo, edgeMat);
+      frontCollar.position.z = coinThickness * 0.46;
+      coinGroup.add(frontCollar);
+
+      const backCollar = new THREE.Mesh(collarGeo, edgeMat);
+      backCollar.position.z = -coinThickness * 0.46;
+      coinGroup.add(backCollar);
+
+      const pos = sampledPositions[i];
+      const [rx, ry, rz] = evalRot(u);
+
+      coinGroup.position.copy(pos);
+      coinGroup.rotation.set(rx, ry, rz);
+
+      helixGroup.add(coinGroup);
+      coinNodes.push({
+        group: coinGroup,
+        basePos: pos.clone(),
+        baseRot: new THREE.Euler(rx, ry, rz),
+        u,
       });
-    });
-
-    // Precision Left Bullion Stack on Lower Pedestal
-    for (let i = 0; i < 4; i++) {
-      const stackedCoin = createMilledCoinGroup(
-        0.46,
-        0.095,
-        champagneGoldMat,
-        brushedEmeraldMat,
-        champagneGoldMat,
-        disposableGeometries
-      );
-      stackedCoin.position.set(-1.35 + i * 0.03, -1.16 + i * 0.11, -0.25);
-      stackedCoin.rotation.z = (i - 1.5) * 0.03;
-      stageGroup.add(stackedCoin);
     }
 
-    // 4. FLOATING CRYSTAL 6-SPOKE ASTERISK STARS (Image 1 inspiration)
-    const starLeft = createCrystalAsterisk(
-      0.95,
-      0.085,
-      crystalClearMat,
-      champagneGoldMat,
-      disposableGeometries
+    // Subtle floating metallic micro-glints orbiting around the coin cascade
+    const glintCount = isCompactMobile ? 16 : 28;
+    const glintPositions = new Float32Array(glintCount * 3);
+    for (let i = 0; i < glintCount; i++) {
+      const a = (i * 137.5 * Math.PI) / 180;
+      const r = 1.85 + (i % 5) * 0.24;
+      glintPositions[i * 3] = Math.cos(a) * r * 1.35;
+      glintPositions[i * 3 + 1] = Math.sin(a) * r * 0.55;
+      glintPositions[i * 3 + 2] = -0.6 + ((i * 17) % 10) * 0.14;
+    }
+    const glintsGeo = new THREE.BufferGeometry();
+    glintsGeo.setAttribute(
+      'position',
+      new THREE.BufferAttribute(glintPositions, 3)
     );
-    starLeft.position.set(-2.38, -0.18, -0.2);
-    stageGroup.add(starLeft);
-
-    const starRight = createCrystalAsterisk(
-      0.86,
-      0.08,
-      crystalArrowMat,
-      champagneGoldMat,
-      disposableGeometries
-    );
-    starRight.position.set(2.34, 0.72, -0.35);
-    stageGroup.add(starRight);
+    const glintsMat = new THREE.PointsMaterial({
+      color: 0xc89b3c,
+      size: 0.036,
+      transparent: true,
+      opacity: 0.5,
+    });
+    disposableGeometries.push(glintsGeo);
+    disposableMaterials.push(glintsMat);
+    const glintField = new THREE.Points(glintsGeo, glintsMat);
+    helixGroup.add(glintField);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -499,7 +786,7 @@ export function HeroMarkets3DCanvas({
     const handleResize = () => {
       if (!mountEl) return;
       const w = mountEl.clientWidth || 720;
-      const h = mountEl.clientHeight || 340;
+      const h = mountEl.clientHeight || 345;
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -513,6 +800,7 @@ export function HeroMarkets3DCanvas({
     let disposed = false;
     let currentYaw = PILLAR_CAMERA[pillarRef.current].yaw;
     let currentPitch = PILLAR_CAMERA[pillarRef.current].pitch;
+    let currentRoll = PILLAR_CAMERA[pillarRef.current].roll;
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -543,11 +831,11 @@ export function HeroMarkets3DCanvas({
 
       const cfg = PILLAR_CAMERA[pillarRef.current];
       const ptr = pointerRef.current;
-      const sway = Math.sin(elapsedSec * 0.6) * 0.08;
+      const sway = Math.sin(elapsedSec * 0.65) * 0.1;
 
       currentYaw = THREE.MathUtils.damp(
         currentYaw,
-        cfg.yaw + sway + ptr.x * 0.22,
+        cfg.yaw + sway + ptr.x * 0.24,
         4.2,
         delta
       );
@@ -557,58 +845,33 @@ export function HeroMarkets3DCanvas({
         4.2,
         delta
       );
+      currentRoll = THREE.MathUtils.damp(currentRoll, cfg.roll, 4.2, delta);
 
-      stageGroup.rotation.y = currentYaw;
-      stageGroup.rotation.x = currentPitch;
+      helixGroup.rotation.y = currentYaw;
+      helixGroup.rotation.x = currentPitch;
+      helixGroup.rotation.z = currentRoll;
 
-      // Floating trajectory arrow breathing & sheen
-      arrowGroup.position.y = 0.08 + Math.sin(elapsedSec * 1.15) * 0.07;
-      arrowGroup.rotation.z = 0.04 + Math.sin(elapsedSec * 0.8) * 0.035;
+      // Living metallic ripple wave cascading across all 19 silver & gold coins
+      coinNodes.forEach((node) => {
+        const wavePhase = elapsedSec * 1.65 - node.u * Math.PI * 2.4;
+        const floatY = Math.sin(wavePhase) * 0.065;
+        const floatZ = Math.cos(wavePhase * 0.85) * 0.045;
+        const twistY = Math.cos(wavePhase) * 0.18;
+        const twistX = Math.sin(wavePhase * 0.9) * 0.09;
 
-      // Tint crystal arrow emissive subtly per active pillar
-      const tr = ((cfg.accentHex >> 16) & 255) / 255;
-      const tg = ((cfg.accentHex >> 8) & 255) / 255;
-      const tb = (cfg.accentHex & 255) / 255;
-      crystalArrowMat.emissive.r = THREE.MathUtils.damp(
-        crystalArrowMat.emissive.r,
-        tr * 0.48,
-        4.5,
-        delta
-      );
-      crystalArrowMat.emissive.g = THREE.MathUtils.damp(
-        crystalArrowMat.emissive.g,
-        tg * 0.48,
-        4.5,
-        delta
-      );
-      crystalArrowMat.emissive.b = THREE.MathUtils.damp(
-        crystalArrowMat.emissive.b,
-        tb * 0.48,
-        4.5,
-        delta
-      );
-
-      // Orbital rings spin continuously
-      outerOrbit.rotation.z = -0.14 + elapsedSec * 0.28;
-      innerOrbit.rotation.z = 0.18 - elapsedSec * 0.34;
-
-      // Floating coins levitate & rotate individually
-      floatingCoins.forEach((fc, idx) => {
-        fc.mesh.position.y =
-          fc.baseY + Math.sin(elapsedSec * 1.35 + idx * 1.4) * 0.1;
-        fc.mesh.rotation.y = fc.baseRot[1] + elapsedSec * fc.speed;
-        fc.mesh.rotation.x =
-          fc.baseRot[0] + Math.sin(elapsedSec * 0.9 + idx) * 0.12;
+        node.group.position.set(
+          node.basePos.x,
+          node.basePos.y + floatY,
+          node.basePos.z + floatZ
+        );
+        node.group.rotation.set(
+          node.baseRot.x + twistX,
+          node.baseRot.y + twistY,
+          node.baseRot.z
+        );
       });
 
-      // Crystal asterisk stars spin smoothly on dual axes
-      starLeft.rotation.y = elapsedSec * 0.52;
-      starLeft.rotation.z = elapsedSec * 0.28;
-      starLeft.position.y = -0.18 + Math.sin(elapsedSec * 1.1) * 0.12;
-
-      starRight.rotation.y = -elapsedSec * 0.48;
-      starRight.rotation.x = elapsedSec * 0.32;
-      starRight.position.y = 0.72 + Math.cos(elapsedSec * 1.05) * 0.11;
+      glintField.rotation.y = elapsedSec * 0.06;
 
       renderer.render(scene, camera);
 
@@ -631,6 +894,7 @@ export function HeroMarkets3DCanvas({
       resizeObserver.disconnect();
       disposableGeometries.forEach((g) => g.dispose());
       disposableMaterials.forEach((m) => m.dispose());
+      disposableTextures.forEach((t) => t.dispose());
       envRT.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mountEl) {
@@ -644,11 +908,11 @@ export function HeroMarkets3DCanvas({
       <div
         ref={mountRef}
         data-testid="hero-markets-3d-canvas"
-        aria-label="Interactive 3D crystal trajectory arrow, floating bullion coins, and crystalline star sculpture"
-        className="h-[280px] sm:h-[320px] lg:h-[345px] w-full select-none touch-pan-y"
+        aria-label="Interactive 3D cascading silver and gold bullion coins sculpture"
+        className="h-[290px] sm:h-[335px] lg:h-[365px] w-full select-none touch-pan-y"
       />
 
-      {/* Interactive Glowing Financial Callout Hotspots */}
+      {/* Interactive Callout Hotspots */}
       {HOTSPOTS.map((spot) => {
         const isActive = activePillar === spot.id;
         return (
@@ -657,28 +921,32 @@ export function HeroMarkets3DCanvas({
             type="button"
             onClick={() => onSelectPillar(spot.id)}
             aria-pressed={isActive}
-            className={`group absolute ${spot.posClass} -translate-x-1/2 -translate-y-1/2 flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8C27A]`}
+            className={`group absolute ${spot.posClass} -translate-x-1/2 -translate-y-1/2 flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8862D]`}
           >
             <span
               className={`relative flex h-7 w-7 items-center justify-center rounded-full border transition-transform duration-200 group-hover:scale-110 ${
                 isActive
-                  ? 'border-[#F3D38C] bg-[#E8C27A]/35 shadow-[0_0_24px_rgba(232,194,122,0.75)]'
-                  : 'border-white/65 bg-white/15'
+                  ? 'border-[#B8862D] bg-[#FFFBEB] shadow-[0_0_20px_rgba(184,134,45,0.45)]'
+                  : 'border-black/25 bg-white/95 shadow-sm'
               }`}
             >
-              <span className="h-2.5 w-2.5 rounded-full bg-white" />
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  isActive ? 'bg-[#B8862D]' : 'bg-[#18181B]'
+                }`}
+              />
             </span>
             <span
-              className={`hidden md:flex flex-col items-start rounded-lg border px-2.5 py-1 text-left transition-colors ${
+              className={`hidden md:flex flex-col items-start rounded-xl border px-3 py-1.5 text-left transition-all ${
                 isActive
-                  ? 'border-[#E8C27A]/55 bg-[#08150E]/92 text-white'
-                  : 'border-white/15 bg-[#08150E]/82 text-slate-200 group-hover:border-[#E8C27A]/40'
+                  ? 'border-[#B8862D]/45 bg-white/74 text-black shadow-[0_14px_30px_-12px_rgba(184,134,45,0.28),inset_0_1.5px_1px_rgba(255,255,255,0.98),inset_0_-1.5px_1px_rgba(255,251,235,0.88),inset_0_0_10px_rgba(184,134,45,0.1)]'
+                  : 'border-black/14 bg-white/68 text-[#27272A] shadow-[0_12px_26px_-12px_rgba(9,9,11,0.16),inset_0_1.5px_1px_rgba(255,255,255,0.98),inset_0_-1.5px_1px_rgba(255,255,255,0.85),inset_0_0_9px_rgba(15,23,42,0.08)] group-hover:border-black/25'
               }`}
             >
-              <span className="text-[10px] font-medium text-slate-300 leading-tight whitespace-nowrap">
+              <span className="text-[10px] font-medium text-[#52525B] leading-tight whitespace-nowrap">
                 {spot.label}
               </span>
-              <span className="font-mono-data text-[11px] font-semibold text-[#E8C27A] leading-tight whitespace-nowrap">
+              <span className="font-mono-data text-[11px] font-semibold text-[#9A6F18] leading-tight whitespace-nowrap">
                 {spot.metric}
               </span>
             </span>

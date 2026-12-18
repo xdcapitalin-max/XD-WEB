@@ -25,7 +25,7 @@ const MODE_PRESETS: Record<
     camZ: 7.45,
     ringSpread: 1.0,
     activeChamber: 0,
-    accentHex: 0x34d399,
+    accentHex: 0x059669,
   },
   rings: {
     yaw: -0.36,
@@ -33,7 +33,7 @@ const MODE_PRESETS: Record<
     camZ: 7.05,
     ringSpread: 1.24,
     activeChamber: 1,
-    accentHex: 0xe8c27a,
+    accentHex: 0xc89b3c,
   },
   monolith: {
     yaw: 0.68,
@@ -41,7 +41,7 @@ const MODE_PRESETS: Record<
     camZ: 7.25,
     ringSpread: 0.9,
     activeChamber: 2,
-    accentHex: 0x6ee7b7,
+    accentHex: 0x18181b,
   },
 };
 
@@ -90,7 +90,7 @@ export function ShowcaseChevron3DCanvas({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.22;
+    renderer.toneMappingExposure = 1.2;
     renderer.setPixelRatio(
       isSoftwareGl
         ? 1
@@ -123,16 +123,16 @@ export function ShowcaseChevron3DCanvas({
     scene.environment = envRT.texture;
     pmremGenerator.dispose();
 
-    const hemi = new THREE.HemisphereLight(0xfef3c7, 0x071a10, 1.0);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xd4d4d8, 1.3);
     scene.add(hemi);
 
-    const warmKey = new THREE.DirectionalLight(0xffe7b8, 2.6);
-    warmKey.position.set(5, 6.5, 4.5);
-    scene.add(warmKey);
+    const dawnKey = new THREE.DirectionalLight(0xfff1d6, 2.45);
+    dawnKey.position.set(5, 6.5, 4.5);
+    scene.add(dawnKey);
 
-    const emeraldFill = new THREE.DirectionalLight(0x34d399, 1.9);
-    emeraldFill.position.set(-5.5, 2.5, -3.5);
-    scene.add(emeraldFill);
+    const skyFill = new THREE.DirectionalLight(0xe4e4e7, 1.8);
+    skyFill.position.set(-5.5, 2.5, -3.5);
+    scene.add(skyFill);
 
     const stageGroup = new THREE.Group();
     stageGroup.position.set(0.35, -0.1, 0);
@@ -141,60 +141,71 @@ export function ShowcaseChevron3DCanvas({
     const disposableGeometries: THREE.BufferGeometry[] = [];
     const disposableMaterials: THREE.Material[] = [];
 
-    // Shared sculptural materials inspired by Image 3 (Three illuminated glass architectural chambers + matte stone plinths + brass pipes)
+    // White / Pearl Plinth & Obsidian + Champagne Gold Skyscraper Vault Materials
     const stonePlinthMat = new THREE.MeshPhysicalMaterial({
-      color: 0xd8dfd3,
-      metalness: 0.08,
-      roughness: 0.42,
-      clearcoat: 0.25,
+      color: 0xf4f4f5,
+      metalness: 0.14,
+      roughness: 0.36,
+      clearcoat: 0.35,
     });
 
-    const obsidianSlateMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0c1b13,
-      metalness: 0.55,
-      roughness: 0.24,
+    const indigoSlateMat = new THREE.MeshPhysicalMaterial({
+      color: 0x18181b,
+      metalness: 0.6,
+      roughness: 0.26,
       clearcoat: 0.85,
     });
 
-    const brushedGoldMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe8c27a,
-      metalness: 0.94,
-      roughness: 0.17,
-      clearcoat: 0.78,
+    const dawnAmberMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc89b3c,
+      metalness: 0.88,
+      roughness: 0.18,
+      clearcoat: 0.82,
     });
 
     const glassWallMat = new THREE.MeshPhysicalMaterial({
-      color: 0xeef7f1,
-      metalness: 0.12,
-      roughness: 0.08,
+      color: 0xfafafa,
+      metalness: 0.2,
+      roughness: 0.1,
       clearcoat: 1.0,
       clearcoatRoughness: 0.05,
       transparent: true,
-      opacity: isSoftwareGl || isCompactMobile ? 0.56 : 0.42,
-      transmission: isSoftwareGl || isCompactMobile ? 0 : 0.65,
+      opacity: isSoftwareGl || isCompactMobile ? 0.56 : 0.44,
+      transmission: isSoftwareGl || isCompactMobile ? 0 : 0.58,
       ior: 1.5,
       depthWrite: false,
     });
 
     disposableMaterials.push(
       stonePlinthMat,
-      obsidianSlateMat,
-      brushedGoldMat,
+      indigoSlateMat,
+      dawnAmberMat,
       glassWallMat
     );
 
-    // 1. THREE ILLUMINATED GLASS ARCHITECTURAL VAULTS ON MATTE STONE PLINTHS (Image 3 Slide 3)
+    // 1. THREE ILLUMINATED GLASS SKYSCRAPER VAULT TOWERS WITH CANDLESTICK CORES
     const chamberSpecs = [
-      { x: -1.42, z: -0.22, rotY: 0.14, coreHex: 0x10b981, scaleY: 0.94 },
-      { x: 0.0, z: 0.28, rotY: 0.04, coreHex: 0xf59e0b, scaleY: 1.12 }, // Center luminous gold core
-      { x: 1.42, z: -0.18, rotY: -0.14, coreHex: 0x34d399, scaleY: 1.02 },
+      { x: -1.42, z: -0.22, rotY: 0.14, coreHex: 0x059669, scaleY: 0.94 },
+      { x: 0.0, z: 0.28, rotY: 0.04, coreHex: 0xc89b3c, scaleY: 1.15 },
+      { x: 1.42, z: -0.18, rotY: -0.14, coreHex: 0x18181b, scaleY: 1.04 },
     ];
 
     const plinthGeo = new THREE.BoxGeometry(1.16, 0.22, 1.02);
-    const housingGeo = new THREE.BoxGeometry(0.98, 1.38, 0.86);
-    const coreGeo = new THREE.OctahedronGeometry(0.32, 0);
-    const coinDiscGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.08, 32);
-    disposableGeometries.push(plinthGeo, housingGeo, coreGeo, coinDiscGeo);
+    const housingGeo = new THREE.BoxGeometry(0.96, 1.48, 0.84);
+    const candleCoreGeo = new THREE.BoxGeometry(0.32, 0.82, 0.32);
+    const wickGeo = new THREE.CylinderGeometry(0.018, 0.018, 1.18, 10);
+    const spireGeo = new THREE.CylinderGeometry(0.01, 0.032, 0.55, 8);
+    const planetSatGeo = new THREE.SphereGeometry(0.22, 20, 16);
+    const planetRingGeo = new THREE.TorusGeometry(0.36, 0.014, 10, 32);
+    disposableGeometries.push(
+      plinthGeo,
+      housingGeo,
+      candleCoreGeo,
+      wickGeo,
+      spireGeo,
+      planetSatGeo,
+      planetRingGeo
+    );
 
     const chamberCores: Array<{
       group: THREE.Group;
@@ -208,55 +219,68 @@ export function ShowcaseChevron3DCanvas({
       cg.position.set(spec.x, -0.32, spec.z);
       cg.rotation.y = spec.rotY;
 
-      // Matte alabaster-olive stone pedestal
+      // Matte alabaster-slate pedestal
       const plinth = new THREE.Mesh(plinthGeo, stonePlinthMat);
-      plinth.position.y = -0.8;
+      plinth.position.y = -0.82;
       cg.add(plinth);
 
-      // Dark obsidian inset plate
-      const inset = new THREE.Mesh(plinthGeo, obsidianSlateMat);
+      // Deep indigo inset plate
+      const inset = new THREE.Mesh(plinthGeo, indigoSlateMat);
       inset.scale.set(0.88, 0.35, 0.88);
-      inset.position.y = -0.66;
+      inset.position.y = -0.68;
       cg.add(inset);
 
-      // Luminous inner crystal core (emerald / warm gold)
+      // Luminous inner candlestick core
       const coreMat = new THREE.MeshPhysicalMaterial({
         color: spec.coreHex,
         emissive: spec.coreHex,
-        emissiveIntensity: 0.85,
-        metalness: 0.22,
+        emissiveIntensity: 0.82,
+        metalness: 0.28,
         roughness: 0.14,
         clearcoat: 1.0,
       });
       disposableMaterials.push(coreMat);
 
-      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-      coreMesh.scale.set(0.85, 1.35 * spec.scaleY, 0.85);
-      coreMesh.position.y = -0.02;
-      cg.add(coreMesh);
+      const coreGroup = new THREE.Group();
+      const coreMesh = new THREE.Mesh(candleCoreGeo, coreMat);
+      coreMesh.scale.set(1, spec.scaleY, 1);
+      coreGroup.add(coreMesh);
 
-      // Clear crystal chamber vessel around core
+      const wickMesh = new THREE.Mesh(wickGeo, dawnAmberMat);
+      wickMesh.scale.set(1, spec.scaleY, 1);
+      coreGroup.add(wickMesh);
+
+      coreGroup.position.y = 0.0;
+      cg.add(coreGroup);
+
+      // Clear crystal skyscraper housing around candlestick core
       const chamber = new THREE.Mesh(housingGeo, glassWallMat);
       chamber.scale.set(1, spec.scaleY, 1);
-      chamber.position.y = 0.02;
+      chamber.position.y = 0.04;
       cg.add(chamber);
 
-      // Gold frame rim on top of chamber
-      const rim = new THREE.Mesh(plinthGeo, brushedGoldMat);
-      rim.scale.set(0.84, 0.18, 0.84);
-      rim.position.y = 0.72 * spec.scaleY;
-      cg.add(rim);
+      // Crown & spire finial matching high-rise silhouette
+      const crownRim = new THREE.Mesh(plinthGeo, dawnAmberMat);
+      crownRim.scale.set(0.82, 0.2, 0.82);
+      crownRim.position.y = 0.78 * spec.scaleY;
+      cg.add(crownRim);
 
-      // Arched brass conduit pipe curving from top into neighboring vault
+      if (idx === 1) {
+        const spire = new THREE.Mesh(spireGeo, dawnAmberMat);
+        spire.position.y = 0.78 * spec.scaleY + 0.28;
+        cg.add(spire);
+      }
+
+      // Arched titanium conduit linking towers
       const pipeCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.22, 0.72 * spec.scaleY, 0),
-        new THREE.Vector3(-0.22, 0.72 * spec.scaleY + 0.42, 0),
-        new THREE.Vector3(idx === 2 ? -0.55 : 0.45, 0.72 * spec.scaleY + 0.48, 0),
-        new THREE.Vector3(idx === 2 ? -0.55 : 0.45, 0.72 * spec.scaleY + 0.08, 0),
+        new THREE.Vector3(-0.22, 0.78 * spec.scaleY, 0),
+        new THREE.Vector3(-0.22, 0.78 * spec.scaleY + 0.42, 0),
+        new THREE.Vector3(idx === 2 ? -0.55 : 0.45, 0.78 * spec.scaleY + 0.48, 0),
+        new THREE.Vector3(idx === 2 ? -0.55 : 0.45, 0.78 * spec.scaleY + 0.08, 0),
       ]);
-      const pipeGeo = new THREE.TubeGeometry(pipeCurve, 28, 0.032, 10, false);
+      const pipeGeo = new THREE.TubeGeometry(pipeCurve, 28, 0.028, 10, false);
       disposableGeometries.push(pipeGeo);
-      cg.add(new THREE.Mesh(pipeGeo, brushedGoldMat));
+      cg.add(new THREE.Mesh(pipeGeo, dawnAmberMat));
 
       stageGroup.add(cg);
       chamberCores.push({
@@ -267,34 +291,26 @@ export function ShowcaseChevron3DCanvas({
       });
     });
 
-    // 2. THREE SUNLIT ORBITAL GYROSCOPE RINGS SWEEPING AROUND CHAMBERS (Image 3 Slide 1)
+    // 2. THREE ARCHITECTURAL ORBITAL RINGS SWEEPING AROUND SKYLINE TOWERS
+    const cyanRingMat = new THREE.MeshStandardMaterial({
+      color: 0x27272a,
+      emissive: 0x18181b,
+      emissiveIntensity: 0.3,
+      metalness: 0.72,
+      roughness: 0.22,
+    });
+    disposableMaterials.push(cyanRingMat);
+
     const ringDefs = [
-      { radius: 2.38, tube: 0.026, rx: 1.18, ry: 0.18, mat: brushedGoldMat },
-      { radius: 2.66, tube: 0.02, rx: -1.12, ry: 0.42, mat: brushedGoldMat },
-      {
-        radius: 2.15,
-        tube: 0.018,
-        rx: 0.48,
-        ry: -0.78,
-        mat: emeraldRingMatHelper(),
-      },
+      { radius: 2.38, tube: 0.022, rx: 1.18, ry: 0.18, mat: dawnAmberMat },
+      { radius: 2.66, tube: 0.018, rx: -1.12, ry: 0.42, mat: dawnAmberMat },
+      { radius: 2.15, tube: 0.016, rx: 0.48, ry: -0.78, mat: cyanRingMat },
     ];
-    function emeraldRingMatHelper() {
-      const m = new THREE.MeshStandardMaterial({
-        color: 0x6ee7b7,
-        emissive: 0x34d399,
-        emissiveIntensity: 0.8,
-        metalness: 0.5,
-        roughness: 0.2,
-      });
-      disposableMaterials.push(m);
-      return m;
-    }
 
     const rings: THREE.Mesh[] = [];
     const ringSegs = isCompactMobile ? 56 : 96;
     ringDefs.forEach((def) => {
-      const rGeo = new THREE.TorusGeometry(def.radius, def.tube, 12, ringSegs);
+      const rGeo = new THREE.TorusGeometry(def.radius, def.tube, 10, ringSegs);
       disposableGeometries.push(rGeo);
       const rMesh = new THREE.Mesh(rGeo, def.mat);
       rMesh.rotation.set(def.rx, def.ry, 0);
@@ -302,23 +318,50 @@ export function ShowcaseChevron3DCanvas({
       rings.push(rMesh);
     });
 
-    // 3. FLOATING CRYSTAL COIN SATELLITES ORBITING THE CHAMBERS
-    const floatingSatellite = new THREE.Mesh(coinDiscGeo, brushedGoldMat);
-    floatingSatellite.rotation.x = Math.PI / 3;
-    stageGroup.add(floatingSatellite);
+    // 3. ORBITING MINI PLANET WITH RING + STARFIELD
+    const satelliteGroup = new THREE.Group();
+    satelliteGroup.add(new THREE.Mesh(planetSatGeo, indigoSlateMat));
+    const satRing = new THREE.Mesh(planetRingGeo, dawnAmberMat);
+    satRing.rotation.x = Math.PI / 2.6;
+    satelliteGroup.add(satRing);
+    stageGroup.add(satelliteGroup);
 
     const spiralPts: THREE.Vector3[] = [];
     for (let i = 0; i <= 28; i++) {
       const t = (i / 28) * Math.PI * 2;
       spiralPts.push(
         new THREE.Vector3(
-          Math.cos(t) * 2.25,
-          -0.65 + (i / 28) * 1.4,
+          Math.cos(t) * 2.28,
+          -0.65 + (i / 28) * 1.45,
           Math.sin(t) * 1.55
         )
       );
     }
     const orbitCurve = new THREE.CatmullRomCurve3(spiralPts);
+
+    const starCount = isCompactMobile ? 45 : 90;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const angle = (i * 117.3 * Math.PI) / 180;
+      const r = 2.4 + (i % 15) * 0.16;
+      starPositions[i * 3] = Math.cos(angle) * r;
+      starPositions[i * 3 + 1] = -0.8 + (i % 20) * 0.14;
+      starPositions[i * 3 + 2] = -1.6 + Math.sin(angle) * 1.2;
+    }
+    const starsGeo = new THREE.BufferGeometry();
+    starsGeo.setAttribute(
+      'position',
+      new THREE.BufferAttribute(starPositions, 3)
+    );
+    const starsMat = new THREE.PointsMaterial({
+      color: 0x3f3f46,
+      size: 0.04,
+      transparent: true,
+      opacity: 0.48,
+    });
+    disposableGeometries.push(starsGeo);
+    disposableMaterials.push(starsMat);
+    stageGroup.add(new THREE.Points(starsGeo, starsMat));
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -429,11 +472,10 @@ export function ShowcaseChevron3DCanvas({
       stageGroup.rotation.y = curYaw;
       stageGroup.rotation.x = curPitch;
 
-      // Animate three vault chambers gently levitating & glowing
       chamberCores.forEach((cc, idx) => {
         cc.group.position.y =
           -0.32 + Math.sin(elapsedSec * 1.1 + idx * 1.2) * 0.055;
-        cc.coreMesh.rotation.y = elapsedSec * (0.7 + idx * 0.2);
+        cc.coreMesh.rotation.y = elapsedSec * (0.55 + idx * 0.16);
         const isActive = preset.activeChamber === idx;
         cc.coreMat.emissiveIntensity = THREE.MathUtils.damp(
           cc.coreMat.emissiveIntensity,
@@ -443,18 +485,16 @@ export function ShowcaseChevron3DCanvas({
         );
       });
 
-      // Gyroscope ring motions
       rings[0].rotation.z = elapsedSec * 0.34;
       rings[0].scale.setScalar(curSpread);
       rings[1].rotation.z = -elapsedSec * 0.26;
       rings[1].scale.setScalar(curSpread);
       rings[2].rotation.y = elapsedSec * 0.22;
 
-      // Orbit bullion coin satellite smoothly around the vaults
-      const u = (elapsedSec * 0.16) % 1;
+      const u = (elapsedSec * 0.15) % 1;
       orbitCurve.getPoint(u, _vec);
-      floatingSatellite.position.copy(_vec);
-      floatingSatellite.rotation.y = elapsedSec * 1.3;
+      satelliteGroup.position.copy(_vec);
+      satelliteGroup.rotation.y = elapsedSec * 0.9;
 
       renderer.render(scene, camera);
 
@@ -489,7 +529,7 @@ export function ShowcaseChevron3DCanvas({
     <div
       ref={mountRef}
       data-testid="showcase-chevron-3d-canvas"
-      aria-label="Interactive 3D illuminated XD CAPITAL crystal vault chambers and orbiting sunlit rings"
+      aria-label="Interactive 3D glass skyscraper vault towers, candlestick cores, and celestial rings"
       className="h-full w-full select-none cursor-grab touch-pan-y"
     />
   );

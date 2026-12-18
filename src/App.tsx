@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
+import { ScrollRocketCompanion } from './components/ScrollRocketCompanion';
 import { XdCapitalLogo } from './components/XdCapitalLogo';
 import { HomePage } from './pages/HomePage';
 import { PhilosophyPage } from './pages/PhilosophyPage';
@@ -14,20 +15,100 @@ import {
   type PageId,
 } from './utils/navigation';
 
+const SECTION_ORDER: PageId[] = [
+  'home',
+  'philosophy',
+  'what-we-do',
+  'about',
+  'contact',
+];
+
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>(() =>
     typeof window !== 'undefined'
       ? resolvePageFromHash(window.location.hash)
       : 'home'
   );
+  const programmaticScrollUntilRef = useRef<number>(0);
+
+  const scrollToSection = useCallback(
+    (page: PageId, behavior: ScrollBehavior = 'smooth') => {
+      if (typeof window === 'undefined') return;
+      programmaticScrollUntilRef.current = performance.now() + 850;
+      if (page === 'home') {
+        window.scrollTo({ top: 0, behavior });
+        return;
+      }
+      const el = document.getElementById(page);
+      if (el) {
+        el.scrollIntoView({ behavior, block: 'start' });
+      }
+    },
+    []
+  );
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const initialHash = window.location.hash;
+    if (initialHash) {
+      const target = resolvePageFromHash(initialHash);
+      if (target !== 'home') {
+        window.setTimeout(() => scrollToSection(target, 'auto'), 40);
+      }
+    }
+
     const handleHashChange = () => {
-      setActivePage(resolvePageFromHash(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      const page = resolvePageFromHash(window.location.hash);
+      setActivePage(page);
+      scrollToSection(page, 'smooth');
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [scrollToSection]);
+
+  // Lightweight Scroll-Spy so Navbar & Footer track current chapter as user scrolls
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let rafId = 0;
+
+    const detectActiveSection = () => {
+      rafId = 0;
+      if (performance.now() < programmaticScrollUntilRef.current) return;
+
+      const markerY = (window.innerHeight || 900) * 0.34;
+      let current: PageId = 'home';
+
+      for (const id of SECTION_ORDER) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= markerY) {
+          current = id;
+        }
+      }
+
+      const bottomReached =
+        window.scrollY + window.innerHeight >=
+        (document.documentElement.scrollHeight || document.body.scrollHeight) - 80;
+      if (bottomReached) {
+        current = 'contact';
+      }
+
+      setActivePage((prev) => (prev === current ? prev : current));
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(detectActiveSection);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   const handleNavigate = (page: PageId) => {
@@ -37,38 +118,64 @@ export default function App() {
       if (window.location.hash !== targetHash) {
         window.history.pushState(null, '', targetHash);
       }
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      scrollToSection(page, 'smooth');
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#07110B] text-white">
+    <div className="min-h-screen flex flex-col bg-white text-[#09090B]">
       <Navbar activePage={activePage} onNavigate={handleNavigate} />
 
+      {/* Floating 3D XD CAPITAL Rocket on the right side ascending upward with scroll */}
+      <ScrollRocketCompanion
+        activePage={activePage}
+        onNavigate={handleNavigate}
+      />
+
       <main className="flex-1">
-        <div key={activePage} className="xd-page-enter-3d">
-          {activePage === 'home' && <HomePage onNavigate={handleNavigate} />}
-          {activePage === 'philosophy' && (
-            <PhilosophyPage onNavigate={handleNavigate} />
-          )}
-          {activePage === 'what-we-do' && (
-            <WhatWeDoPage onNavigate={handleNavigate} />
-          )}
-          {activePage === 'about' && <AboutPage onNavigate={handleNavigate} />}
-          {activePage === 'contact' && <ContactPage />}
-        </div>
+        <section id="home" className="scroll-mt-16">
+          <HomePage onNavigate={handleNavigate} />
+        </section>
+
+        <section
+          id="philosophy"
+          className="scroll-mt-16 border-t border-black/10"
+        >
+          <PhilosophyPage onNavigate={handleNavigate} />
+        </section>
+
+        <section
+          id="what-we-do"
+          className="scroll-mt-16 border-t border-black/10"
+        >
+          <WhatWeDoPage onNavigate={handleNavigate} />
+        </section>
+
+        <section
+          id="about"
+          className="scroll-mt-16 border-t border-black/10"
+        >
+          <AboutPage onNavigate={handleNavigate} />
+        </section>
+
+        <section
+          id="contact"
+          className="scroll-mt-16 border-t border-black/10"
+        >
+          <ContactPage />
+        </section>
       </main>
 
-      <footer className="border-t border-[#E8C27A]/15 bg-gradient-to-b from-[#09160E] to-[#040B07] py-12 text-sm text-slate-300">
+      <footer className="border-t border-black/10 bg-gradient-to-b from-[#FAFAFA] to-[#F3F4F6] py-12 text-sm text-[#3F3F46]">
         <div className="mx-auto max-w-[1220px] px-6 md:px-10 space-y-8">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
             {/* Company Identity */}
             <div className="max-w-md space-y-3">
-              <XdCapitalLogo variant="light" size="sm" />
-              <p className="text-sm font-medium text-white">
+              <XdCapitalLogo variant="dark" size="sm" />
+              <p className="text-sm font-medium text-black">
                 {BRAND_STATEMENTS.coreMessage}
               </p>
-              <p className="text-xs leading-relaxed text-slate-400">
+              <p className="text-xs leading-relaxed text-[#52525B]">
                 {BRAND_STATEMENTS.supportingStatement} · Geographical Origin:
                 India
               </p>
@@ -77,7 +184,7 @@ export default function App() {
             {/* Navigation Links */}
             <nav
               aria-label="Footer navigation"
-              className="flex flex-wrap items-center gap-x-7 gap-y-3 text-xs font-medium text-slate-300"
+              className="flex flex-wrap items-center gap-x-7 gap-y-3 text-xs font-medium text-[#3F3F46]"
             >
               {PRIMARY_NAV_ITEMS.map((item) => (
                 <a
@@ -87,8 +194,8 @@ export default function App() {
                     e.preventDefault();
                     handleNavigate(item.id);
                   }}
-                  className={`transition-colors hover:text-white ${
-                    activePage === item.id ? 'text-[#E8C27A]' : ''
+                  className={`transition-colors hover:text-black ${
+                    activePage === item.id ? 'text-[#9A6F18] font-semibold' : ''
                   }`}
                 >
                   {item.label}
@@ -98,9 +205,9 @@ export default function App() {
           </div>
 
           {/* Legal Information & Copyright */}
-          <div className="border-t border-white/10 pt-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-3xl text-[11px] leading-relaxed text-slate-400">
-              <strong className="font-semibold text-slate-300">
+          <div className="border-t border-black/10 pt-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <p className="max-w-3xl text-[11px] leading-relaxed text-[#52525B]">
+              <strong className="font-semibold text-black">
                 Corporate &amp; Legal Notice:
               </strong>{' '}
               This website presents the institutional identity and intended
@@ -111,7 +218,7 @@ export default function App() {
               activities remain subject to applicable regulatory approvals and
               frameworks.
             </p>
-            <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">
+            <span className="text-xs text-[#52525B] whitespace-nowrap shrink-0">
               © 2026 XD CAPITAL. All rights reserved.
             </span>
           </div>
@@ -120,3 +227,4 @@ export default function App() {
     </div>
   );
 }
+
