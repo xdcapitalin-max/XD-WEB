@@ -1,37 +1,33 @@
 interface XdCapitalLogoProps {
   variant?: 'light' | 'dark';
   size?: 'sm' | 'md' | 'lg';
+  className?: string;
 }
 
+/**
+ * Renders the exact original XD CAPITAL brand logo using clean,
+ * matte-free transparent PNG extractions (no JPEG background box or blend hacks).
+ */
 export function XdCapitalLogo({
   variant = 'light',
   size = 'md',
+  className = '',
 }: XdCapitalLogoProps) {
   const sizeClass =
     size === 'sm'
-      ? 'h-8 w-[132px]'
+      ? 'h-7 w-auto'
       : size === 'lg'
-      ? 'h-12 w-[184px]'
-      : 'h-10 w-[152px]';
+      ? 'h-11 w-auto'
+      : 'h-9 w-auto';
 
   const isLight = variant === 'light';
 
   return (
-    <span
-      className={`relative inline-block overflow-hidden whitespace-nowrap shrink-0 select-none ${sizeClass}`}
-      role="img"
-      aria-label="xd Capital"
-    >
-      <img
-        src="/assets/aistudio/Gemini_Generated_Image_da574ae0.jpeg"
-        alt="xd Capital"
-        referrerPolicy="no-referrer"
-        className={`pointer-events-none absolute top-1/2 max-w-none -translate-y-1/2 ${
-          isLight
-            ? 'left-[-16.5%] w-[265%] mix-blend-screen brightness-110 contrast-150'
-            : 'right-[-16.5%] w-[265%] mix-blend-multiply brightness-110 contrast-150'
-        }`}
-      />
-    </span>
+    <img
+      src={isLight ? '/assets/xd-logo-light.png' : '/assets/xd-logo-dark.png'}
+      alt="xd Capital"
+      referrerPolicy="no-referrer"
+      className={`inline-block shrink-0 select-none object-contain ${sizeClass} ${className}`}
+    />
   );
 }

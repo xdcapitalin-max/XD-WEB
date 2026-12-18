@@ -44,6 +44,80 @@ const HOTSPOTS: Array<{
 ];
 
 /**
+ * Renders the official geometric "xd" brand emblem (bold "x", "d" with 4-point
+ * star negative-space cutout, and dual shoulder sparkles) centered at (cx, cy).
+ */
+function drawXdLogoEmblem(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number,
+  fillStyle: string
+) {
+  ctx.save();
+  ctx.translate(cx - 42.5 * scale, cy - 26.5 * scale);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = fillStyle;
+
+  // Geometric "x"
+  ctx.beginPath();
+  ctx.moveTo(2, 18);
+  ctx.lineTo(13.5, 18);
+  ctx.lineTo(19, 24.84);
+  ctx.lineTo(24.5, 18);
+  ctx.lineTo(36, 18);
+  ctx.lineTo(24.75, 32);
+  ctx.lineTo(36, 46);
+  ctx.lineTo(24.5, 46);
+  ctx.lineTo(19, 39.16);
+  ctx.lineTo(13.5, 46);
+  ctx.lineTo(2, 46);
+  ctx.lineTo(13.25, 32);
+  ctx.closePath();
+  ctx.fill();
+
+  // Geometric "d" with true 4-point star negative-space cutout
+  ctx.beginPath();
+  ctx.moveTo(56.5, 8);
+  ctx.lineTo(67, 8);
+  ctx.lineTo(67, 46);
+  ctx.lineTo(56.5, 46);
+  ctx.lineTo(56.5, 45.2);
+  ctx.arc(50.8, 32, 14.4, Math.atan2(45.2 - 32, 56.5 - 50.8), Math.atan2(18.8 - 32, 56.5 - 50.8), false);
+  ctx.closePath();
+
+  // Inner 4-point star cutout (counter-clockwise / evenodd)
+  ctx.moveTo(50.8, 22.3);
+  ctx.quadraticCurveTo(51.6, 31.2, 60.5, 32);
+  ctx.quadraticCurveTo(51.6, 32.8, 50.8, 41.7);
+  ctx.quadraticCurveTo(50.0, 32.8, 41.1, 32);
+  ctx.quadraticCurveTo(50.0, 31.2, 50.8, 22.3);
+  ctx.closePath();
+  ctx.fill('evenodd');
+
+  // Dual 4-point sparkles
+  ctx.beginPath();
+  ctx.moveTo(73.5, 4.8);
+  ctx.quadraticCurveTo(74.2, 10.1, 79.5, 10.8);
+  ctx.quadraticCurveTo(74.2, 11.5, 73.5, 16.8);
+  ctx.quadraticCurveTo(72.8, 11.5, 67.5, 10.8);
+  ctx.quadraticCurveTo(72.8, 10.1, 73.5, 4.8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(79.8, 14.8);
+  ctx.quadraticCurveTo(80.2, 17.8, 83.2, 18.2);
+  ctx.quadraticCurveTo(80.2, 18.6, 79.8, 21.6);
+  ctx.quadraticCurveTo(79.4, 18.6, 76.4, 18.2);
+  ctx.quadraticCurveTo(79.4, 17.8, 79.8, 14.8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/**
  * Generates high-contrast stamped metallic face bump & color maps
  * for embossed bullion coins (engraved ring legend, shield crest, radial rays).
  */
@@ -128,23 +202,19 @@ function paintBullionArtwork(
   ctx.fill();
   ctx.restore();
 
-  // Recessed circular seal + crisp stamped 'XD' bullion hallmark
+  // Recessed circular seal + official stamped 'xd' star-cutout bullion hallmark
   ctx.fillStyle = palette.medallionBg;
   ctx.beginPath();
-  ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 55, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.strokeStyle = palette.rimLight;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 51, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = palette.textHighlight;
-  ctx.font = 'bold 50px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('XD', cx, cy + 2);
+  drawXdLogoEmblem(ctx, cx, cy, 0.92, palette.textHighlight);
 
   // Outer raised rim collar
   const rimGrad = ctx.createLinearGradient(0, 0, size, size);
@@ -295,14 +365,11 @@ function createCoinFaceTextures(maxAnisotropy: number): {
 
     bCtx.fillStyle = '#3c3c3c';
     bCtx.beginPath();
-    bCtx.arc(cx, cy, 52, 0, Math.PI * 2);
+    bCtx.arc(cx, cy, 55, 0, Math.PI * 2);
     bCtx.fill();
 
-    bCtx.fillStyle = '#ffffff';
-    bCtx.font = 'bold 50px Georgia, serif';
-    bCtx.textAlign = 'center';
-    bCtx.textBaseline = 'middle';
-    bCtx.fillText('XD', cx, cy + 2);
+    drawXdLogoEmblem(bCtx, cx, cy, 0.92, '#ffffff');
+    drawXdLogoEmblem(rCtx, cx, cy, 0.92, '#c8c8c8');
 
     const legend = '• XD CAPITAL • RESERVE BULLION • HIGHER STANDARD ';
     bCtx.save();

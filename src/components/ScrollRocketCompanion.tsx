@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { PRIMARY_NAV_ITEMS, type PageId } from '../utils/navigation';
 import { computeRocketPose } from '../utils/scroll3d';
+import { XdCapitalLogo } from './XdCapitalLogo';
 
 interface ScrollRocketCompanionProps {
   activePage: PageId;
@@ -212,19 +213,16 @@ export function ScrollRocketCompanion({
               <SlimRocketBodySvg />
             </div>
 
-            {/* Vertical XD CAPITAL Brand Logo Painted Flush Along Slim Fuselage */}
+            {/* Vertical XD CAPITAL Original Logo Painted Flush Along Slim Fuselage */}
             <div
               style={{ transform: 'translateZ(10px) rotate(-90deg)' }}
-              className="pointer-events-none absolute left-1/2 top-[51%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+              className="pointer-events-none absolute left-1/2 top-[50%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
             >
-              <span className="relative block h-[14px] w-[58px] sm:h-[16px] sm:w-[68px] lg:h-[19px] lg:w-[82px] overflow-hidden select-none">
-                <img
-                  src="/assets/aistudio/Gemini_Generated_Image_da574ae0.jpeg"
-                  alt="XD CAPITAL"
-                  referrerPolicy="no-referrer"
-                  className="pointer-events-none absolute top-1/2 right-[-16.5%] w-[265%] max-w-none -translate-y-1/2 mix-blend-multiply brightness-110 contrast-150"
-                />
-              </span>
+              <XdCapitalLogo
+                variant="dark"
+                size="sm"
+                className="!h-[11.5px] sm:!h-[13.5px] lg:!h-[16px] w-auto"
+              />
             </div>
           </div>
         </button>
