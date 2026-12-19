@@ -6,13 +6,17 @@
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     --ease-xd: cubic-bezier(0.16, 1, 0.3, 1);
+    --xd-void: #050505;
+    --xd-surface: #0c0c0e;
+    --xd-amber: #ff6b1a;
+    --xd-amber-soft: #ff944d;
   }
 
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #ffffff;
-    color: #09090b;
+    background-color: #050505;
+    color: #f5f5f7;
     overflow-x: clip;
   }
 
@@ -20,363 +24,212 @@
     font-family: var(--font-display);
   }
 
-  .font-mono-data {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Signature XD CAPITAL Luminous White Architectural & Champagne Horizon Hero Backdrop */
-.ambrose-hero-backdrop {
+/* Luminous Silver-White Display Headline Sheen */
+.xd-headline-sheen {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f6 58%, #9f9fa8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Volumetric Molten-Amber Atmospheric Spotlights */
+.xd-hero-spotlight {
   background:
-    radial-gradient(ellipse 56% 52% at 88% 54%, rgba(212, 175, 55, 0.14) 0%, rgba(228, 228, 231, 0.32) 42%, transparent 74%),
-    radial-gradient(ellipse 64% 50% at 52% 46%, rgba(244, 244, 246, 0.72) 0%, transparent 70%),
-    radial-gradient(ellipse 52% 44% at 16% 14%, rgba(161, 161, 170, 0.1) 0%, transparent 66%),
-    linear-gradient(168deg, #ffffff 0%, #fcfcfd 38%, #f6f7f9 72%, #ffffff 100%);
+    radial-gradient(ellipse 68% 44% at 50% -6%, rgba(255, 118, 36, 0.42) 0%, rgba(210, 74, 16, 0.18) 38%, rgba(5, 5, 5, 0) 72%),
+    radial-gradient(ellipse 46% 32% at 50% 44%, rgba(255, 107, 26, 0.12) 0%, rgba(5, 5, 5, 0) 70%),
+    linear-gradient(180deg, #070504 0%, #050505 46%, #050505 100%);
 }
 
-@media (min-width: 1024px) {
-  .ambrose-hero-backdrop {
-    background:
-      radial-gradient(ellipse 52% 52% at 88% 52%, rgba(212, 175, 55, 0.16) 0%, rgba(228, 228, 231, 0.36) 42%, transparent 74%),
-      radial-gradient(ellipse 64% 52% at 54% 46%, rgba(244, 244, 246, 0.78) 0%, transparent 70%),
-      radial-gradient(ellipse 54% 46% at 18% 12%, rgba(161, 161, 170, 0.12) 0%, transparent 66%),
-      linear-gradient(162deg, #ffffff 0%, #fbfbfc 36%, #f4f5f7 70%, #ffffff 100%);
-  }
-}
-
-/* Crisp White / Platinum Gallery Gradient Surfaces with ambient atmospheric orbs for Liquid Glass refraction */
-.xd-strategies-gradient {
+.xd-amber-slit {
   background:
-    radial-gradient(ellipse 52% 46% at 86% 22%, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.05) 45%, transparent 72%),
-    radial-gradient(ellipse 50% 48% at 14% 76%, rgba(161, 161, 170, 0.24) 0%, rgba(228, 228, 231, 0.14) 48%, transparent 74%),
-    radial-gradient(ellipse 40% 38% at 50% 52%, rgba(113, 113, 122, 0.09) 0%, transparent 70%),
-    linear-gradient(165deg, #ffffff 0%, #f8f8fa 52%, #f1f2f5 100%);
+    radial-gradient(ellipse 52% 66% at 50% 50%, rgba(255, 132, 48, 0.58) 0%, rgba(234, 88, 12, 0.24) 36%, transparent 72%),
+    linear-gradient(90deg, transparent 0%, transparent 48%, rgba(255, 198, 140, 0.72) 50%, transparent 52%, transparent 100%);
 }
 
-.xd-markets-gradient {
+.xd-cards-horizon {
   background:
-    radial-gradient(ellipse 56% 48% at 18% 22%, rgba(161, 161, 170, 0.24) 0%, transparent 68%),
-    radial-gradient(ellipse 52% 46% at 84% 76%, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.04) 48%, transparent 72%),
-    radial-gradient(ellipse 44% 40% at 52% 46%, rgba(148, 163, 184, 0.11) 0%, transparent 70%),
-    linear-gradient(180deg, #f8f9fb 0%, #ffffff 55%, #f3f4f6 100%);
+    radial-gradient(ellipse 60% 42% at 50% 0%, rgba(255, 107, 26, 0.18) 0%, rgba(160, 58, 12, 0.06) 44%, transparent 76%),
+    radial-gradient(ellipse 38% 58% at 50% 56%, rgba(255, 112, 28, 0.32) 0%, rgba(200, 72, 16, 0.12) 42%, transparent 74%),
+    #050505;
 }
 
-.xd-waitlist-gradient {
+.xd-cube-horizon {
   background:
-    radial-gradient(ellipse 60% 52% at 78% 36%, rgba(212, 175, 55, 0.2) 0%, transparent 68%),
-    radial-gradient(ellipse 54% 50% at 18% 72%, rgba(161, 161, 170, 0.22) 0%, transparent 68%),
-    linear-gradient(135deg, #ffffff 0%, #f7f8fa 50%, #f0f1f4 100%);
+    radial-gradient(ellipse 56% 36% at 50% 0%, rgba(255, 107, 26, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 36% 42% at 50% 52%, rgba(255, 118, 36, 0.32) 0%, rgba(180, 62, 14, 0.11) 46%, transparent 76%),
+    #050505;
 }
 
-.xd-vision-stage {
+.xd-console-horizon {
   background:
-    radial-gradient(ellipse 62% 52% at 78% 24%, rgba(212, 175, 55, 0.18) 0%, transparent 68%),
-    radial-gradient(ellipse 52% 48% at 18% 75%, rgba(161, 161, 170, 0.24) 0%, transparent 68%),
-    linear-gradient(145deg, #f5f6f8 0%, #ffffff 48%, #eff0f3 100%);
+    radial-gradient(ellipse 64% 48% at 24% 88%, rgba(255, 107, 26, 0.22) 0%, rgba(180, 62, 14, 0.06) 46%, transparent 75%),
+    radial-gradient(ellipse 52% 40% at 78% 12%, rgba(255, 107, 26, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 46% 36% at 50% 96%, rgba(234, 88, 12, 0.16) 0%, transparent 70%),
+    #050505;
 }
 
-/* Architectural Monochrome Hairline Grid — crisp enough to softly refract behind Liquid Glass slabs */
-.xd-hairline-grid {
-  background-image:
-    linear-gradient(to right, rgba(9, 9, 11, 0.075) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 9, 11, 0.075) 1px, transparent 1px);
-  background-size: 96px 96px;
-}
-
-/* Subtle Platinum & Gold Micro-Grain Overlay */
-.ambrose-grain {
-  background-image:
-    radial-gradient(rgba(9, 9, 11, 0.06) 1px, transparent 1px),
-    radial-gradient(rgba(180, 130, 45, 0.08) 1px, transparent 1px);
-  background-size: 28px 28px, 44px 44px;
-  background-position: 0 0, 14px 18px;
-}
-
-/* 3D Page Transition & Card Choreography */
-@keyframes xdPageReveal3D {
-  0% {
-    opacity: 0;
-    transform: perspective(1600px) translate3d(0, 32px, -90px) rotateX(4.5deg) scale(0.975);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes xdCardRise3D {
-  0% {
-    opacity: 0;
-    transform: perspective(1300px) translate3d(0, 26px, -65px) rotateX(7deg);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes xdFloatSlow {
-  0%, 100% {
-    transform: perspective(900px) translate3d(0px, 0px, 0px) rotateZ(0deg) rotateX(0deg);
-  }
-  50% {
-    transform: perspective(900px) translate3d(0px, -14px, 18px) rotateZ(3deg) rotateX(5deg);
-  }
-}
-
-@keyframes xdFloatTilt {
-  0%, 100% {
-    transform: perspective(900px) translate3d(0px, 0px, 0px) rotateY(-8deg) rotateX(6deg);
-  }
-  50% {
-    transform: perspective(900px) translate3d(6px, -16px, 24px) rotateY(10deg) rotateX(-5deg);
-  }
-}
-
-@keyframes xdSpinOrbit {
-  0% {
-    transform: rotateX(72deg) rotateZ(0deg);
-  }
-  100% {
-    transform: rotateX(72deg) rotateZ(360deg);
-  }
-}
-
-.xd-page-enter-3d {
-  animation: xdPageReveal3D 0.65s var(--ease-xd) backwards;
-  transform-origin: center top;
-}
-
-.xd-stagger-3d {
-  animation: xdCardRise3D 0.72s var(--ease-xd) backwards;
-}
-
-.xd-float-slow {
-  animation: xdFloatSlow 7.5s ease-in-out infinite;
-}
-
-.xd-float-tilt {
-  animation: xdFloatTilt 9s ease-in-out infinite;
-}
-
-.xd-spin-orbit {
-  animation: xdSpinOrbit 22s linear infinite;
-}
-
-.xd-card-3d {
-  transition: transform 380ms var(--ease-xd), border-color 260ms ease, box-shadow 380ms var(--ease-xd), background-color 260ms ease;
-}
-
-/* Liquid Glass Optical System — Molded Beveled Crystal Slab with Opposing Specular Rims & Internal Meniscus */
-.xd-liquid-glass,
-.xd-liquid-glass-gold,
-.xd-liquid-glass-inset {
+/* Dark Obsidian Frosted Glass Surface */
+.xd-obsidian-card {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  -webkit-backdrop-filter: blur(24px) saturate(185%) contrast(1.04);
-  backdrop-filter: blur(24px) saturate(185%) contrast(1.04);
-}
-
-.xd-liquid-glass {
-  background:
-    linear-gradient(
-      142deg,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(235, 239, 245, 0.22) 48%,
-      rgba(218, 224, 234, 0.34) 100%
-    );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(
+    165deg,
+    rgba(22, 20, 19, 0.84) 0%,
+    rgba(11, 11, 13, 0.92) 60%,
+    rgba(7, 7, 9, 0.96) 100%
+  );
   box-shadow:
-    /* Soft diffused ambient elevation shadow */
-    0 24px 54px -20px rgba(9, 9, 11, 0.22),
-    0 8px 20px -8px rgba(9, 9, 11, 0.1),
-    /* Sharp gleaming inner white glass bevel around perimeter */
-    inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
-    inset 2px 0 1.5px rgba(255, 255, 255, 0.88),
-    inset 0 -2px 1.5px rgba(255, 255, 255, 0.92),
-    inset -2px 0 1.5px rgba(255, 255, 255, 0.82),
-    /* Internal refractive dark meniscus thickness band (matches reference optical edge depth) */
-    inset 0 0 22px 2px rgba(15, 23, 42, 0.125),
-    inset 0 0 5px 1px rgba(15, 23, 42, 0.085);
+    0 28px 64px -26px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 36px -18px rgba(255, 107, 26, 0.12);
 }
 
-.xd-liquid-glass-gold {
-  border-color: rgba(154, 111, 24, 0.28);
-  background:
-    linear-gradient(
-      142deg,
-      rgba(255, 252, 240, 0.48) 0%,
-      rgba(255, 255, 255, 0.24) 48%,
-      rgba(248, 236, 196, 0.38) 100%
-    );
-  box-shadow:
-    0 26px 56px -20px rgba(154, 111, 24, 0.26),
-    0 8px 20px -8px rgba(9, 9, 11, 0.1),
-    inset 0 2px 1.5px rgba(255, 255, 255, 0.99),
-    inset 2px 0 1.5px rgba(255, 251, 235, 0.9),
-    inset 0 -2px 1.5px rgba(255, 249, 224, 0.92),
-    inset -2px 0 1.5px rgba(255, 248, 220, 0.84),
-    inset 0 0 22px 2px rgba(120, 85, 19, 0.13),
-    inset 0 0 5px 1px rgba(184, 134, 45, 0.11);
-}
-
-.xd-liquid-glass-inset {
-  border-color: rgba(15, 23, 42, 0.12);
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(226, 232, 240, 0.22) 100%
-    );
-  box-shadow:
-    0 12px 28px -14px rgba(9, 9, 11, 0.14),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
-    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.84),
-    inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.86),
-    inset -1.5px 0 1.5px rgba(255, 255, 255, 0.78),
-    inset 0 0 14px 1px rgba(15, 23, 42, 0.095);
-}
-
-/* Specular diagonal curved lens glare across the glass body */
-.xd-liquid-glass::before,
-.xd-liquid-glass-gold::before,
-.xd-liquid-glass-inset::before {
+.xd-obsidian-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 0;
   pointer-events: none;
-  border-radius: inherit;
-  background:
-    radial-gradient(
-      110% 48% at 14% 0%,
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(255, 255, 255, 0.16) 44%,
-      transparent 72%
-    ),
-    radial-gradient(
-      95% 42% at 88% 100%,
-      rgba(255, 255, 255, 0.54) 0%,
-      rgba(255, 255, 255, 0.1) 46%,
-      transparent 74%
-    ),
-    linear-gradient(
-      132deg,
-      rgba(255, 255, 255, 0.26) 0%,
-      transparent 36%,
-      transparent 66%,
-      rgba(255, 255, 255, 0.2) 100%
-    );
-}
-
-/* Molded Crystal Rim Bevel Filament (bright white corner light arcs with refractive dark edge breaks) */
-.xd-liquid-glass::after,
-.xd-liquid-glass-gold::after,
-.xd-liquid-glass-inset::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  padding: 1.75px;
-  background: conic-gradient(
-    from 215deg at 50% 50%,
-    rgba(255, 255, 255, 1) 0deg,
-    rgba(255, 255, 255, 0.88) 54deg,
-    rgba(15, 23, 42, 0.22) 115deg,
-    rgba(255, 255, 255, 0.34) 150deg,
-    rgba(255, 255, 255, 0.98) 205deg,
-    rgba(255, 255, 255, 0.82) 260deg,
-    rgba(15, 23, 42, 0.22) 315deg,
-    rgba(255, 255, 255, 1) 360deg
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
-.xd-liquid-glass-gold::after {
-  background: conic-gradient(
-    from 215deg at 50% 50%,
-    rgba(255, 255, 255, 1) 0deg,
-    rgba(254, 240, 199, 0.92) 58deg,
-    rgba(154, 111, 24, 0.34) 118deg,
-    rgba(255, 255, 255, 0.36) 152deg,
-    rgba(255, 252, 240, 0.98) 205deg,
-    rgba(212, 175, 55, 0.45) 268deg,
-    rgba(154, 111, 24, 0.32) 318deg,
-    rgba(255, 255, 255, 1) 360deg
+  background: radial-gradient(
+    110% 55% at 50% 0%,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 130, 50, 0.04) 42%,
+    transparent 74%
   );
 }
 
-.xd-liquid-glass > *,
-.xd-liquid-glass-gold > *,
-.xd-liquid-glass-inset > * {
+.xd-obsidian-card > * {
   position: relative;
   z-index: 1;
 }
 
-@media (min-width: 768px) {
-  .xd-card-3d {
-    transform-style: preserve-3d;
+/* Console Showcase Outer Frame */
+.xd-console-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    180deg,
+    rgba(18, 16, 15, 0.92) 0%,
+    rgba(10, 10, 12, 0.96) 55%,
+    rgba(6, 6, 7, 0.98) 100%
+  );
+  box-shadow:
+    0 40px 90px -28px rgba(0, 0, 0, 0.95),
+    0 0 80px -30px rgba(255, 107, 26, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Molten Amber Primary CTA Button */
+.xd-amber-btn {
+  background: linear-gradient(180deg, #ff7b29 0%, #ea580c 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 186, 132, 0.36);
+  box-shadow:
+    0 10px 30px -8px rgba(255, 107, 26, 0.55),
+    0 0 18px -6px rgba(255, 148, 77, 0.45),
+    inset 0 1px 0 rgba(255, 232, 210, 0.48);
+  transition: transform 160ms var(--ease-xd), filter 160ms ease, box-shadow 180ms ease;
+}
+
+.xd-amber-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    0 14px 36px -8px rgba(255, 107, 26, 0.72),
+    0 0 26px -4px rgba(255, 148, 77, 0.55),
+    inset 0 1px 0 rgba(255, 240, 224, 0.62);
+}
+
+.xd-amber-btn:active {
+  transform: scale(0.98);
+}
+
+/* Subtle Eyebrow Text */
+.xd-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff7b29;
+}
+
+/* Infinite Emblem Marquee Strip */
+@keyframes xdMarqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .xd-card-3d:hover {
-    transform: perspective(1200px) translate3d(0, -6px, 18px) rotateX(3.5deg) rotateY(-2deg);
-    box-shadow: 0 28px 62px -20px rgba(9, 9, 11, 0.2), 0 0 34px -12px rgba(212, 175, 55, 0.24);
-  }
+.xd-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: xdMarqueeLeft 36s linear infinite;
+  will-change: transform;
+}
 
-  .xd-card-3d.xd-liquid-glass:hover,
-  .xd-card-3d.xd-liquid-glass-gold:hover {
-    border-color: rgba(255, 255, 255, 0.95);
-    box-shadow:
-      0 30px 66px -20px rgba(9, 9, 11, 0.22),
-      0 0 36px -10px rgba(212, 175, 55, 0.28),
-      0 0 0 1px rgba(184, 134, 45, 0.34),
-      inset 0 2px 2px rgba(255, 255, 255, 1),
-      inset 2px 0 2px rgba(255, 255, 255, 0.9),
-      inset 0 -2px 2px rgba(255, 255, 255, 0.92),
-      inset 0 0 20px 2px rgba(15, 23, 42, 0.11);
+.xd-marquee-mask {
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+}
+
+/* Subtle Vertical Beacon Pulse (very gentle, atmospheric only) */
+@keyframes xdBeamBreath {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
-@media (max-width: 767px), (pointer: coarse) {
-  .xd-liquid-glass,
-  .xd-liquid-glass-gold,
-  .xd-liquid-glass-inset {
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    backdrop-filter: blur(12px) saturate(150%);
-  }
+.xd-beam-breath {
+  animation: xdBeamBreath 6.5s ease-in-out infinite;
+}
 
-  .xd-float-slow,
-  .xd-float-tilt {
-    animation-duration: 9.5s;
+/* Smooth fade-in for interactive panel switches */
+@keyframes xdPanelFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
   }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
 
-  .xd-page-enter-3d {
-    animation-duration: 0.42s;
-  }
-
-  .xd-stagger-3d {
-    animation-duration: 0.48s;
-  }
+.xd-panel-fade {
+  animation: xdPanelFade 240ms var(--ease-xd) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .xd-marquee-track,
+  .xd-beam-breath,
+  .xd-panel-fade {
+    animation: none !important;
+  }
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
