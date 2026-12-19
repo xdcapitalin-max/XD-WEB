@@ -26,13 +26,16 @@ export function easeOutCubic(t: number): number {
 
 /**
  * Computes normalized 0..1 scroll progression through a pinned/tall section
- * using requestAnimationFrame so scroll-driven choreography stays smooth at 60fps.
- * Returns 0.5 immediately under prefers-reduced-motion so all content stays visible.
+ * using IntersectionObserver + rAF gating so off-screen sections do zero work
+ * and mobile scrolling stays smooth and responsive.
  */
 export function useSectionScrollProgress(ref: RefObject<HTMLElement | null>): number {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -43,34 +46,60 @@ export function useSectionScrollProgress(ref: RefObject<HTMLElement | null>): nu
     }
 
     let rafId = 0;
+    let isNearViewport = true;
+    let cachedHeight = el.offsetHeight;
+    let cachedVh = window.innerHeight || 900;
 
     const update = () => {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 900;
-      const scrollable = Math.max(1, el.offsetHeight - vh);
-      // 0 when top hits top of viewport, 1 when bottom hits bottom of viewport
+      const node = ref.current;
+      if (!node || !isNearViewport) return;
+      const rect = node.getBoundingClientRect();
+      const scrollable = Math.max(1, cachedHeight - cachedVh);
       const p = clamp01(-rect.top / scrollable);
-      setProgress((prev) => (Math.abs(prev - p) > 0.0015 ? p : prev));
+      // Coarser delta threshold avoids redundant mobile React re-renders
+      setProgress((prev) => (Math.abs(prev - p) > 0.008 || (p === 0 && prev !== 0) || (p === 1 && prev !== 1) ? p : prev));
     };
 
     const onScroll = () => {
-      if (rafId) return;
+      if (!isNearViewport || rafId) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
         update();
       });
     };
 
+    const onResize = () => {
+      const node = ref.current;
+      if (node) cachedHeight = node.offsetHeight;
+      cachedVh = window.innerHeight || 900;
+      onScroll();
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          isNearViewport = entries.some((entry) => entry.isIntersecting);
+          if (isNearViewport) {
+            cachedHeight = el.offsetHeight;
+            cachedVh = window.innerHeight || 900;
+            onScroll();
+          }
+        },
+        { rootMargin: '200px 0px 200px 0px' }
+      );
+      observer.observe(el);
+    }
+
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, [ref]);
 

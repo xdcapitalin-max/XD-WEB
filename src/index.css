@@ -58,15 +58,15 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-/* Soft Rose-Copper & Lavender Atmospheric Wings behind Pinned Centerpiece */
+/* Soft Rose-Copper & Lavender Atmospheric Wings behind Pinned Centerpiece (pure gradient, zero blur filter lag) */
 .xd-portal-wing {
   background: radial-gradient(
-    ellipse 54% 62% at 50% 50%,
-    rgba(200, 138, 126, 0.68) 0%,
-    rgba(143, 110, 134, 0.36) 44%,
+    ellipse 50% 50% at 50% 50%,
+    rgba(200, 138, 126, 0.56) 0%,
+    rgba(143, 110, 134, 0.30) 36%,
+    rgba(143, 110, 134, 0.08) 62%,
     rgba(5, 4, 6, 0) 78%
   );
-  filter: blur(32px);
 }
 
 /* Crisp Luminous Pearl Display Sheen */
@@ -126,11 +126,18 @@
   transform: scale(0.98);
 }
 
-/* Custom subtle film grain veil for tactile editorial richness */
+/* Custom subtle film grain veil — desktop only to avoid heavy mobile rasterization */
 .xd-grain-overlay {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
-  background-size: 3px 3px;
-  opacity: 0.22;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xd-grain-overlay {
+    display: block;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+    background-size: 4px 4px;
+    opacity: 0.2;
+  }
 }
 
 /* Custom Sleek Range Slider for Investment Growth Calculator */

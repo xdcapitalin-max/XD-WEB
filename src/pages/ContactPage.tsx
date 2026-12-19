@@ -64,7 +64,7 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
   };
 
   return (
-    <div className="xd-page-enter min-h-screen bg-[#050406] pt-20">
+    <div className="xd-page-enter min-h-screen bg-[#050406] pt-28 md:pt-20">
       {/* Emotional, Quiet-Luxury Atmospheric Hero */}
       <section className="relative px-5 pb-14 pt-12 sm:px-8 sm:pt-20">
         <div className="xd-aura-closing mx-auto flex min-h-[380px] max-w-6xl flex-col items-center justify-center rounded-[32px] px-6 py-16 text-center sm:min-h-[430px] sm:rounded-[40px] sm:px-14">
@@ -96,7 +96,7 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#120D14]/60 px-5 py-3 text-sm font-medium text-[#F7F4F6] backdrop-blur-md transition-colors hover:border-[#C88A7E]/65 hover:bg-[#1B141E]/75 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C88A7E]"
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#120D14]/80 px-5 py-3 text-sm font-medium text-[#F7F4F6] transition-colors hover:border-[#C88A7E]/65 hover:bg-[#1B141E] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C88A7E]"
             >
               {copied ? (
                 <>

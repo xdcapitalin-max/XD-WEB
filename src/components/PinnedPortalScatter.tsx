@@ -53,7 +53,7 @@ export function PinnedPortalScatter() {
       <div className="sticky top-0 flex h-screen w-full flex-col items-center justify-center overflow-hidden px-5 sm:px-8">
         {/* Stacked Kinetic Headline */}
         <div
-          className="relative z-10 flex max-w-4xl flex-col items-center text-center transition-transform duration-75"
+          className="relative z-10 flex max-w-4xl flex-col items-center text-center will-change-transform"
           style={{
             opacity: headlineSettle,
             transform: `translate3d(0, ${-portalIn * 118 + scatterT * 42}px, 0)`,
@@ -84,7 +84,7 @@ export function PinnedPortalScatter() {
         {/* Architectural Oval Aperture with flanking rose-copper & lavender wings */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center will-change-transform"
           style={{
             opacity: portalOpacity,
             transform: `translate3d(0, 128px, 0) scale(${portalScale})`,
@@ -108,7 +108,7 @@ export function PinnedPortalScatter() {
         {/* Pill Stack -> Radial Outward Scatter */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
+          className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center will-change-transform"
           style={{ opacity: pillsAppear }}
         >
           {CORE_PILL_LABELS.map((label, idx) => {

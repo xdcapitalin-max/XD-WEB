@@ -83,8 +83,8 @@ export function WhatWeDoPage({ onNavigate }: WhatWeDoPageProps) {
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover object-center opacity-65 saturate-0 contrast-110"
           />
-          {/* Color-grade the crisp text-free world map into rose-copper, mauve & periwinkle mist */}
-          <div className="absolute inset-0 bg-gradient-to-br from-[#A6AAC6]/65 via-[#9B738B]/45 to-[#C88A7E]/65 mix-blend-color" />
+          {/* Color-grade the crisp text-free world map into rose-copper, mauve & periwinkle mist (fast normal blend) */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#A6AAC6]/28 via-[#9B738B]/24 to-[#C88A7E]/28" />
           <div className="xd-grain-overlay absolute inset-0" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#07050A]/78 via-[#07050A]/42 to-[#050406]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_50%_at_50%_54%,rgba(200,138,126,0.2),transparent_72%)]" />
@@ -437,7 +437,7 @@ export function WhatWeDoPage({ onNavigate }: WhatWeDoPageProps) {
               return (
                 <div
                   key={stage.num}
-                  className="xd-bento-card rounded-2xl p-6 transition-transform duration-100"
+                  className="xd-bento-card rounded-2xl p-6 will-change-transform"
                   style={{
                     transform: `translate3d(0, ${offsetY}px, 0) rotate(${rot}deg)`,
                   }}
@@ -541,7 +541,7 @@ export function WhatWeDoPage({ onNavigate }: WhatWeDoPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('contact')}
-              className="inline-flex items-center rounded-full border border-white/25 bg-[#120D14]/65 px-5 py-3 text-sm font-medium text-[#F7F4F6] backdrop-blur-md transition-colors hover:border-[#C88A7E]/65 cursor-pointer"
+              className="inline-flex items-center rounded-full border border-white/25 bg-[#120D14]/80 px-5 py-3 text-sm font-medium text-[#F7F4F6] transition-colors hover:border-[#C88A7E]/65 cursor-pointer"
             >
               Contact XD Capital
             </button>

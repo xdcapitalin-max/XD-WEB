@@ -41,7 +41,7 @@ export function CalculatorPage() {
   };
 
   return (
-    <div className="xd-page-enter min-h-screen bg-[#050406] pt-24 pb-20">
+    <div className="xd-page-enter min-h-screen bg-[#050406] pt-28 pb-20 md:pt-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Headline */}
         <header className="mx-auto max-w-3xl text-center">

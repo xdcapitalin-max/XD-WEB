@@ -349,7 +349,8 @@ export function InteractiveGlobeCanvas({
       cx = size / 2;
       cy = size / 2;
       R = size * 0.4;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth < 768 ? 1.5 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.round(size * dpr);
       canvas.height = Math.round(size * dpr);
       canvas.style.width = `${size}px`;
