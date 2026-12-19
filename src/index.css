@@ -6,21 +6,29 @@
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     --ease-xd: cubic-bezier(0.16, 1, 0.3, 1);
-    --xd-void: #050505;
-    --xd-surface: #0c0c0e;
-    --xd-amber: #ff6b1a;
-    --xd-amber-soft: #ff944d;
+
+    /* Rose-Copper, Plum-Mauve, Hazy Periwinkle & Obsidian Palette */
+    --xd-void: #050406;
+    --xd-charcoal: #120d12;
+    --xd-rose: #c88a7e;
+    --xd-mauve: #8f6e86;
+    --xd-mist: #a6aac6;
+    --xd-warm-white: #f7f4f6;
   }
 
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #050505;
-    color: #f5f5f7;
+    background-color: #050406;
+    color: #f7f4f6;
     overflow-x: clip;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-display);
   }
 
@@ -29,189 +37,146 @@
   }
 }
 
-/* Luminous Silver-White Display Headline Sheen */
-.xd-headline-sheen {
-  background: linear-gradient(180deg, #ffffff 0%, #f4f4f6 58%, #9f9fa8 100%);
+/* Signature Atmospheric Hero Backdrop (dusty rose-copper, plum-mauve & hazy lavender mist) */
+.xd-aura-hero {
+  background:
+    radial-gradient(ellipse 90% 62% at 50% 0%, rgba(166, 170, 198, 0.42) 0%, rgba(143, 110, 134, 0.24) 45%, transparent 78%),
+    radial-gradient(ellipse 76% 52% at 18% 66%, rgba(181, 116, 114, 0.44) 0%, rgba(62, 34, 42, 0.28) 46%, transparent 76%),
+    radial-gradient(ellipse 78% 54% at 86% 68%, rgba(200, 138, 126, 0.38) 0%, rgba(92, 66, 94, 0.22) 48%, transparent 76%),
+    #050406;
+}
+
+/* Ambient Closing Frame echoed in sculpted rose-copper, plum-mauve & lavender haze */
+.xd-aura-closing {
+  background:
+    radial-gradient(ellipse 74% 64% at 50% 52%, #070508 0%, #09060b 48%, rgba(24, 15, 22, 0.46) 74%, transparent 100%),
+    radial-gradient(circle at 12% 16%, rgba(166, 170, 198, 0.72) 0%, rgba(143, 110, 134, 0.38) 40%, transparent 74%),
+    radial-gradient(circle at 88% 18%, rgba(226, 208, 214, 0.62) 0%, rgba(181, 116, 114, 0.38) 42%, transparent 74%),
+    radial-gradient(circle at 14% 88%, rgba(181, 116, 114, 0.76) 0%, rgba(102, 58, 68, 0.42) 42%, transparent 74%),
+    radial-gradient(circle at 86% 86%, rgba(200, 138, 126, 0.78) 0%, rgba(124, 86, 108, 0.42) 42%, transparent 76%),
+    linear-gradient(135deg, #5d4f6b 0%, #9b6b6e 48%, #3c2732 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Soft Rose-Copper & Lavender Atmospheric Wings behind Pinned Centerpiece */
+.xd-portal-wing {
+  background: radial-gradient(
+    ellipse 54% 62% at 50% 50%,
+    rgba(200, 138, 126, 0.68) 0%,
+    rgba(143, 110, 134, 0.36) 44%,
+    rgba(5, 4, 6, 0) 78%
+  );
+  filter: blur(32px);
+}
+
+/* Crisp Luminous Pearl Display Sheen */
+.xd-display-sheen {
+  background: linear-gradient(180deg, #ffffff 0%, #f4eff3 62%, #beb5c4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Volumetric Molten-Amber Atmospheric Spotlights */
-.xd-hero-spotlight {
-  background:
-    radial-gradient(ellipse 68% 44% at 50% -6%, rgba(255, 118, 36, 0.42) 0%, rgba(210, 74, 16, 0.18) 38%, rgba(5, 5, 5, 0) 72%),
-    radial-gradient(ellipse 46% 32% at 50% 44%, rgba(255, 107, 26, 0.12) 0%, rgba(5, 5, 5, 0) 70%),
-    linear-gradient(180deg, #070504 0%, #050505 46%, #050505 100%);
-}
-
-.xd-amber-slit {
-  background:
-    radial-gradient(ellipse 52% 66% at 50% 50%, rgba(255, 132, 48, 0.58) 0%, rgba(234, 88, 12, 0.24) 36%, transparent 72%),
-    linear-gradient(90deg, transparent 0%, transparent 48%, rgba(255, 198, 140, 0.72) 50%, transparent 52%, transparent 100%);
-}
-
-.xd-cards-horizon {
-  background:
-    radial-gradient(ellipse 60% 42% at 50% 0%, rgba(255, 107, 26, 0.18) 0%, rgba(160, 58, 12, 0.06) 44%, transparent 76%),
-    radial-gradient(ellipse 38% 58% at 50% 56%, rgba(255, 112, 28, 0.32) 0%, rgba(200, 72, 16, 0.12) 42%, transparent 74%),
-    #050505;
-}
-
-.xd-cube-horizon {
-  background:
-    radial-gradient(ellipse 56% 36% at 50% 0%, rgba(255, 107, 26, 0.14) 0%, transparent 70%),
-    radial-gradient(ellipse 36% 42% at 50% 52%, rgba(255, 118, 36, 0.32) 0%, rgba(180, 62, 14, 0.11) 46%, transparent 76%),
-    #050505;
-}
-
-.xd-console-horizon {
-  background:
-    radial-gradient(ellipse 64% 48% at 24% 88%, rgba(255, 107, 26, 0.22) 0%, rgba(180, 62, 14, 0.06) 46%, transparent 75%),
-    radial-gradient(ellipse 52% 40% at 78% 12%, rgba(255, 107, 26, 0.14) 0%, transparent 72%),
-    radial-gradient(ellipse 46% 36% at 50% 96%, rgba(234, 88, 12, 0.16) 0%, transparent 70%),
-    #050505;
-}
-
-/* Dark Obsidian Frosted Glass Surface */
-.xd-obsidian-card {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+/* Subtle velvet-plum obsidian card surface (single-elevation depth) */
+.xd-bento-card {
   background: linear-gradient(
-    165deg,
-    rgba(22, 20, 19, 0.84) 0%,
-    rgba(11, 11, 13, 0.92) 60%,
-    rgba(7, 7, 9, 0.96) 100%
+    170deg,
+    rgba(22, 17, 23, 0.92) 0%,
+    rgba(11, 9, 13, 0.97) 100%
   );
-  box-shadow:
-    0 28px 64px -26px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 0 36px -18px rgba(255, 107, 26, 0.12);
+  border: 1px solid rgba(235, 226, 236, 0.09);
+  transition: border-color 180ms var(--ease-xd), transform 220ms var(--ease-xd);
 }
 
-.xd-obsidian-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    110% 55% at 50% 0%,
-    rgba(255, 255, 255, 0.07) 0%,
-    rgba(255, 130, 50, 0.04) 42%,
-    transparent 74%
-  );
+.xd-bento-card:hover {
+  border-color: rgba(200, 138, 126, 0.32);
 }
 
-.xd-obsidian-card > * {
-  position: relative;
-  z-index: 1;
+/* Luminous pure-white pill CTA (matches glowing Get Started pill in reference image) */
+.xd-pill-cta {
+  background: #ffffff;
+  color: #09070b;
+  box-shadow: 0 0 28px rgba(244, 235, 240, 0.22);
+  transition: transform 180ms var(--ease-xd), box-shadow 180ms ease, background-color 180ms ease;
 }
 
-/* Console Showcase Outer Frame */
-.xd-console-frame {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: linear-gradient(
-    180deg,
-    rgba(18, 16, 15, 0.92) 0%,
-    rgba(10, 10, 12, 0.96) 55%,
-    rgba(6, 6, 7, 0.98) 100%
-  );
-  box-shadow:
-    0 40px 90px -28px rgba(0, 0, 0, 0.95),
-    0 0 80px -30px rgba(255, 107, 26, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-/* Molten Amber Primary CTA Button */
-.xd-amber-btn {
-  background: linear-gradient(180deg, #ff7b29 0%, #ea580c 100%);
-  color: #ffffff;
-  border: 1px solid rgba(255, 186, 132, 0.36);
-  box-shadow:
-    0 10px 30px -8px rgba(255, 107, 26, 0.55),
-    0 0 18px -6px rgba(255, 148, 77, 0.45),
-    inset 0 1px 0 rgba(255, 232, 210, 0.48);
-  transition: transform 160ms var(--ease-xd), filter 160ms ease, box-shadow 180ms ease;
-}
-
-.xd-amber-btn:hover {
-  filter: brightness(1.08);
+.xd-pill-cta:hover {
+  background: #f7f3f5;
+  box-shadow: 0 0 36px rgba(244, 235, 240, 0.34);
   transform: translateY(-1px);
-  box-shadow:
-    0 14px 36px -8px rgba(255, 107, 26, 0.72),
-    0 0 26px -4px rgba(255, 148, 77, 0.55),
-    inset 0 1px 0 rgba(255, 240, 224, 0.62);
 }
 
-.xd-amber-btn:active {
+.xd-pill-cta:active {
   transform: scale(0.98);
 }
 
-/* Subtle Eyebrow Text */
-.xd-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #ff7b29;
+/* Sculpted Rose-Copper to Mauve secondary CTA */
+.xd-amber-cta {
+  background: linear-gradient(135deg, #d79c8e 0%, #a5778c 100%);
+  color: #09070b;
+  transition: transform 180ms var(--ease-xd), filter 180ms ease;
 }
 
-/* Infinite Emblem Marquee Strip */
-@keyframes xdMarqueeLeft {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
+.xd-amber-cta:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
-.xd-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: xdMarqueeLeft 36s linear infinite;
-  will-change: transform;
+.xd-amber-cta:active {
+  transform: scale(0.98);
 }
 
-.xd-marquee-mask {
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 14%,
-    #000 86%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 14%,
-    #000 86%,
-    transparent 100%
-  );
+/* Custom subtle film grain veil for tactile editorial richness */
+.xd-grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+  background-size: 3px 3px;
+  opacity: 0.22;
 }
 
-/* Subtle Vertical Beacon Pulse (very gentle, atmospheric only) */
-@keyframes xdBeamBreath {
-  0%, 100% {
-    opacity: 0.72;
-  }
-  50% {
-    opacity: 1;
-  }
+/* Custom Sleek Range Slider for Investment Growth Calculator */
+input[type='range'].xd-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(235, 226, 236, 0.16);
+  outline: none;
+  cursor: pointer;
 }
 
-.xd-beam-breath {
-  animation: xdBeamBreath 6.5s ease-in-out infinite;
+input[type='range'].xd-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #c88a7e;
+  box-shadow: 0 0 14px rgba(200, 138, 126, 0.6);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-xd);
 }
 
-/* Smooth fade-in for interactive panel switches */
-@keyframes xdPanelFade {
+input[type='range'].xd-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+input[type='range'].xd-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #c88a7e;
+  box-shadow: 0 0 14px rgba(200, 138, 126, 0.6);
+  cursor: pointer;
+}
+
+/* Smooth page switch transition */
+@keyframes xdPageEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
@@ -219,17 +184,17 @@
   }
 }
 
-.xd-panel-fade {
-  animation: xdPanelFade 240ms var(--ease-xd) both;
+.xd-page-enter {
+  animation: xdPageEnter 380ms var(--ease-xd) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xd-marquee-track,
-  .xd-beam-breath,
-  .xd-panel-fade {
+  .xd-page-enter {
     animation: none !important;
   }
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

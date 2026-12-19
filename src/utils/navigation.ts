@@ -1,11 +1,4 @@
-export type PageId =
-  | 'home'
-  | 'philosophy'
-  | 'capabilities'
-  | 'approach'
-  | 'intelligence'
-  | 'about'
-  | 'contact';
+export type PageId = 'home' | 'what-we-do' | 'calculator' | 'contact';
 
 export interface NavItem {
   id: PageId;
@@ -13,51 +6,28 @@ export interface NavItem {
   hash: string;
 }
 
-/**
- * Primary top navigation strictly aligned with the reference video's 5-link
- * centered text bar mapped to XD Capital's core sections.
- */
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
-  { id: 'philosophy', label: 'Philosophy', hash: '#philosophy' },
-  { id: 'capabilities', label: 'Capabilities', hash: '#capabilities' },
-  { id: 'approach', label: 'Approach', hash: '#approach' },
-  { id: 'intelligence', label: 'Intelligence', hash: '#intelligence' },
-  { id: 'about', label: 'About', hash: '#about' },
+  { id: 'home', label: 'Home', hash: '#home' },
+  { id: 'what-we-do', label: 'What We Do', hash: '#what-we-do' },
+  { id: 'calculator', label: 'Calculator', hash: '#calculator' },
+  { id: 'contact', label: 'Contact', hash: '#contact' },
 ];
 
 export function resolvePageFromHash(hash: string): PageId {
-  const normalized = hash.replace(/^#\/?/, '').trim().toLowerCase();
-  switch (normalized) {
-    case 'philosophy':
-    case 'our-philosophy':
-      return 'philosophy';
-    case 'capabilities':
-    case 'our-capabilities':
-    case 'what-we-do':
-      return 'capabilities';
-    case 'approach':
-    case 'investment-approach':
-      return 'approach';
-    case 'intelligence':
-    case 'technology':
-      return 'intelligence';
-    case 'about':
-    case 'about-xd-capital':
-      return 'about';
-    case 'contact':
-    case 'contact-us':
-    case 'connect':
-      return 'contact';
-    case 'home':
-    case '':
-    default:
-      return 'home';
+  const clean = hash.replace(/^#\/?/, '').trim().toLowerCase();
+  if (
+    clean === 'what-we-do' ||
+    clean === 'whatwedo' ||
+    clean === 'about' ||
+    clean === 'about-xd-capital'
+  ) {
+    return 'what-we-do';
   }
+  if (clean === 'calculator' || clean === 'growth-calculator') return 'calculator';
+  if (clean === 'contact' || clean === 'connect' || clean === 'enquiries') return 'contact';
+  return 'home';
 }
 
 export function getHashForPage(page: PageId): string {
-  if (page === 'home') return '#home';
-  if (page === 'contact') return '#contact';
-  const match = PRIMARY_NAV_ITEMS.find((item) => item.id === page);
-  return match ? match.hash : '#home';
+  return `#${page}`;
 }
