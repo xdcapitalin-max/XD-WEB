@@ -204,12 +204,12 @@ export function UniverseCube3DCanvas({
     monolith.add(new THREE.LineSegments(edgeGeo, edgeMat));
     trimGeo.dispose();
 
-    // Four faceplates displaying XD CAPITAL's 4 disciplines
+    // Four faceplates displaying XD CAPITAL's core capabilities
     const faceData = [
-      { symbol: 'xd', label: 'Asset Mgmt', pos: [0, 0, 1.055], rotY: 0 },
-      { symbol: '₹', label: 'Fund Mgmt', pos: [1.055, 0, 0], rotY: Math.PI / 2 },
-      { symbol: '◆', label: 'Inv Banking', pos: [0, 0, -1.055], rotY: Math.PI },
-      { symbol: '$', label: 'Proprietary', pos: [-1.055, 0, 0], rotY: -Math.PI / 2 },
+      { symbol: 'xd', label: 'Proprietary', pos: [0, 0, 1.055], rotY: 0 },
+      { symbol: '₹', label: 'Investment', pos: [1.055, 0, 0], rotY: Math.PI / 2 },
+      { symbol: '◆', label: 'Research', pos: [0, 0, -1.055], rotY: Math.PI },
+      { symbol: '$', label: 'Strategy', pos: [-1.055, 0, 0], rotY: -Math.PI / 2 },
     ];
 
     const plateGeo = new THREE.PlaneGeometry(1.72, 1.72);

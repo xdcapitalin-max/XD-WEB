@@ -1,31 +1,38 @@
+export type CapabilityId =
+  | 'Proprietary Trading'
+  | 'Investment Management'
+  | 'Research and Strategy';
+
 export type BusinessCategory =
   | 'All'
-  | 'Asset Management'
-  | 'Fund Management'
-  | 'Investment Banking'
-  | 'Proprietary Investments';
-
-export type HorizonKey = 'YTD' | '1Y' | '3Y' | '5Y';
-export type MandateCategory = BusinessCategory;
+  | 'Proprietary Trading'
+  | 'Investment Management'
+  | 'Research and Strategy';
 
 export interface CorePrinciple {
   num: string;
+  shortLabel: string;
   title: string;
   description: string;
+  detail: string;
 }
 
-export interface BusinessDiscipline {
-  id: Exclude<BusinessCategory, 'All'>;
+export interface CapabilityItem {
+  id: CapabilityId;
+  code: string;
   title: string;
   subheading: string;
   shortDescription: string;
-  bodyParagraphs: string[];
-  areasOfFocus: string[];
+  focusAreas: string[];
+  tag: string;
 }
 
-export interface InstitutionalValue {
+export interface ApproachStage {
+  num: string;
+  label: string;
   title: string;
   description: string;
+  checkpoint: string;
 }
 
 export interface ContactDialogueTopic {
@@ -38,223 +45,248 @@ export interface ContactDialogueTopic {
 
 export const CONTACT_EMAIL = 'xdcapital.in@gmail.com';
 
+export const BRAND_IDENTITY = {
+  company: 'XD CAPITAL',
+  heroHeadline: 'Independent Thinking. Disciplined Capital.',
+  heroSupporting: 'Navigating Markets. Building Conviction.',
+  heroDescription:
+    'XD Capital is an emerging financial venture focused on proprietary trading and investment management, built around independent research, strategic thinking, disciplined execution and a structured approach to risk.',
+  tagline: 'Independent Thinking. Disciplined Capital.',
+  status: 'Planning to Launch',
+  targetAudience: ['Individual investors', 'Institutional investors'],
+  brandPhilosophy: [
+    'Independent Thinking',
+    'Disciplined Capital',
+    'Research-led Decisions',
+    'Risk Awareness',
+  ],
+  divisions: [
+    'Proprietary Trading',
+    'Investment Management',
+    'Financial Research and Strategy',
+  ],
+};
+
+export const PHILOSOPHY_FUNDAMENTALS: CorePrinciple[] = [
+  {
+    num: '01',
+    shortLabel: 'Research',
+    title: 'Research-led thinking',
+    description:
+      'Every market hypothesis begins with structured analysis, macroeconomic context, and independent verification before capital is considered.',
+    detail:
+      'Examining financial conditions, structural developments, and counter-arguments prior to forming a view.',
+  },
+  {
+    num: '02',
+    shortLabel: 'Execution',
+    title: 'Disciplined execution',
+    description:
+      'Structured processes, predefined rules, and calm consistency matter more than reacting impulsively to short-term noise.',
+    detail:
+      'Translating research into action through deliberate preparation, measured sizing, and repeatable workflow controls.',
+  },
+  {
+    num: '03',
+    shortLabel: 'Risk',
+    title: 'Risk awareness',
+    description:
+      'Understanding uncertainty and downside exposure is central to responsible capital stewardship across changing market regimes.',
+    detail:
+      'Evaluating potential adverse scenarios, liquidity conditions, and structural limits alongside any thesis.',
+  },
+];
+
+export const CAPABILITIES_DATA: CapabilityItem[] = [
+  {
+    id: 'Proprietary Trading',
+    code: 'A',
+    title: 'Proprietary Trading',
+    subheading: "Deploying the firm's own capital with structure and control.",
+    shortDescription:
+      "Managing and deploying the firm's own capital through structured trading strategies, market research and disciplined execution.",
+    focusAreas: [
+      'Financial market analysis',
+      'Strategy development',
+      'Trading execution',
+      'Capital allocation',
+      'Risk management',
+      'Performance evaluation',
+    ],
+    tag: 'Proprietary',
+  },
+  {
+    id: 'Investment Management',
+    code: 'B',
+    title: 'Investment Management',
+    subheading: 'Planned capabilities for individual and institutional audiences.',
+    shortDescription:
+      'Developing investment management capabilities with a focus on research, portfolio strategy, capital allocation and investment discipline.',
+    focusAreas: [
+      'Investment research',
+      'Portfolio strategy',
+      'Asset allocation',
+      'Risk assessment',
+      'Investment monitoring',
+      'Portfolio evaluation',
+    ],
+    tag: 'Management',
+  },
+  {
+    id: 'Research and Strategy',
+    code: 'C',
+    title: 'Research and Strategy',
+    subheading: 'The analytical foundation beneath every decision.',
+    shortDescription:
+      'Independent research and structured analysis form the foundation of our approach to identifying, evaluating and understanding financial opportunities.',
+    focusAreas: [
+      'Market structure analysis',
+      'Macroeconomic research',
+      'Thesis validation',
+      'Scenario evaluation',
+      'Risk & assumption review',
+      'Strategic intelligence',
+    ],
+    tag: 'Research',
+  },
+];
+
+export const INVESTMENT_APPROACH_STAGES: ApproachStage[] = [
+  {
+    num: '01',
+    label: 'RESEARCH',
+    title: 'Research',
+    description:
+      'Understand market conditions, financial information, trends and relevant economic developments.',
+    checkpoint: 'Market context & primary data synthesis',
+  },
+  {
+    num: '02',
+    label: 'EVALUATION',
+    title: 'Evaluation',
+    description:
+      'Evaluate opportunities, challenge assumptions and examine potential downside risks.',
+    checkpoint: 'Thesis stress-testing & downside mapping',
+  },
+  {
+    num: '03',
+    label: 'EXECUTION',
+    title: 'Execution',
+    description:
+      'Implement strategies through defined processes, appropriate controls and disciplined decision-making.',
+    checkpoint: 'Structured deployment & control checks',
+  },
+  {
+    num: '04',
+    label: 'REVIEW',
+    title: 'Review',
+    description:
+      'Evaluate decisions, monitor outcomes and continuously improve the investment process.',
+    checkpoint: 'Outcome audit & process refinement',
+  },
+];
+
+export const RISK_PILLARS: Array<{
+  num: string;
+  label: string;
+  title: string;
+  description: string;
+  heightPct: number;
+}> = [
+  {
+    num: '01',
+    label: 'Research',
+    title: 'Independent Research',
+    description:
+      'Objective evaluation of market drivers, structural forces, and primary financial data before action.',
+    heightPct: 56,
+  },
+  {
+    num: '02',
+    label: 'Controls',
+    title: 'Exposure Limits',
+    description:
+      'Structured position boundaries and predefined thresholds intended to contain concentration risk.',
+    heightPct: 44,
+  },
+  {
+    num: '03',
+    label: 'Scenario',
+    title: 'Downside Assessment',
+    description:
+      'Examining adverse market conditions, liquidity shifts, and correlation breaks prior to execution.',
+    heightPct: 72,
+  },
+  {
+    num: '04',
+    label: 'Monitor',
+    title: 'Continuous Monitoring',
+    description:
+      'Ongoing visibility into active exposures, changing conditions, and key thesis assumptions.',
+    heightPct: 52,
+  },
+  {
+    num: '05',
+    label: 'Review',
+    title: 'Process Governance',
+    description:
+      'Post-decision review focused on accountability, calibration, and disciplined long-term improvement.',
+    heightPct: 88,
+  },
+];
+
+export const ABOUT_PARAGRAPHS: string[] = [
+  'XD Capital is an emerging financial venture being developed with the ambition of bringing proprietary trading and investment management together under one disciplined financial platform.',
+  'Our business vision is built around independent research, strategic market understanding, structured capital allocation and a strong awareness of risk.',
+  "Through its planned proprietary trading activities, XD Capital aims to develop and implement trading strategies using the firm's own capital.",
+  'Alongside this, the company intends to develop investment management capabilities designed to serve both individual and institutional audiences, subject to the appropriate regulatory framework, authorisations and business structure.',
+  'Our long-term ambition is to build a sophisticated financial organisation supported by research, technology, governance and a consistent investment philosophy.',
+  'XD Capital represents a commitment to independent thinking, disciplined capital and the pursuit of informed financial decisions.',
+];
+
 export const CONTACT_DIALOGUE_TOPICS: ContactDialogueTopic[] = [
   {
-    id: 'institutional',
+    id: 'general',
     num: '01',
-    title: 'Institutional & Family Office Enquiries',
+    title: 'General & Venture Enquiries',
     description:
-      'Long-term institutional relationships, capital alignment, and governance perspectives.',
-    subject: 'XD CAPITAL — Institutional Enquiry',
+      'Direct correspondence regarding XD Capital, its vision, and upcoming launch plans.',
+    subject: 'XD CAPITAL — General Enquiry',
   },
   {
-    id: 'management',
+    id: 'institutional',
     num: '02',
-    title: 'Asset & Fund Management Dialogue',
+    title: 'Institutional Perspectives',
     description:
-      'Mandate architecture, investment research philosophy, and portfolio risk frameworks.',
-    subject: 'XD CAPITAL — Asset & Fund Management Dialogue',
+      'Early institutional introductions, governance dialogue, and long-term alignment.',
+    subject: 'XD CAPITAL — Institutional Dialogue',
   },
   {
-    id: 'advisory',
+    id: 'research',
     num: '03',
-    title: 'Investment Banking & Strategic Advisory',
+    title: 'Research & Strategy Exchange',
     description:
-      'Corporate finance, capital structuring, and selective strategic transactions.',
-    subject: 'XD CAPITAL — Strategic Advisory Enquiry',
+      'Conversations on financial markets, analytical frameworks, and research collaboration.',
+    subject: 'XD CAPITAL — Research & Strategy',
   },
   {
     id: 'partnerships',
     num: '04',
-    title: 'Founders & Strategic Partnerships',
+    title: 'Strategic & Technology Partnerships',
     description:
-      'Direct introductions and long-horizon partnership conversations across markets.',
+      'Exploring analytical infrastructure, systems, and long-horizon partnerships.',
     subject: 'XD CAPITAL — Strategic Partnership',
   },
 ];
 
-export const BRAND_STATEMENTS = {
-  coreMessage: 'Capital deserves a higher standard.',
-  supportingStatement:
-    'Independent Thinking. Disciplined Capital. Enduring Value.',
-  positioningStatement:
-    'XD CAPITAL is built around a disciplined approach to capital, independent investment thinking, strategic financial perspectives, and long-term value creation.',
-};
-
-export const HOME_CORE_PRINCIPLES: CorePrinciple[] = [
-  {
-    num: '01',
-    title: 'Conviction',
-    description:
-      'Meaningful investment decisions begin with independent thinking, rigorous research, and the confidence to act on well-founded perspectives.',
-  },
-  {
-    num: '02',
-    title: 'Discipline',
-    description:
-      'Capital allocation requires patience, structure, and a consistent approach to risk. We value a disciplined process over short-term speculation.',
-  },
-  {
-    num: '03',
-    title: 'Perspective',
-    description:
-      "We look beyond immediate market movements, focusing on opportunities, fundamental developments, and the forces shaping tomorrow's economy.",
-  },
-];
-
-export const TRUST_PRINCIPLES: string[] = [
-  'Transparency',
-  'Accountability',
-  'Integrity',
-  'Confidentiality',
-];
-
-export const PHILOSOPHY_PRINCIPLES: CorePrinciple[] = [
-  {
-    num: '01',
-    title: 'Research Before Decisions',
-    description:
-      'Every investment begins with understanding. We emphasize fundamental research, market intelligence, financial analysis, and independent evaluation.',
-  },
-  {
-    num: '02',
-    title: 'Risk Before Returns',
-    description:
-      'Preserving capital is central to responsible investment management. Every opportunity must be considered in the context of its associated risks, uncertainties, and potential outcomes.',
-  },
-  {
-    num: '03',
-    title: 'Long-Term Thinking',
-    description:
-      'Meaningful value creation requires patience, consistency, and the ability to look beyond short-term market movements.',
-  },
-  {
-    num: '04',
-    title: 'Independent Conviction',
-    description:
-      'We value objective thinking, evidence-based decisions, and the willingness to challenge conventional assumptions.',
-  },
-];
-
-export const BUSINESS_DISCIPLINES: BusinessDiscipline[] = [
-  {
-    id: 'Asset Management',
-    title: 'Asset Management',
-    subheading: 'Disciplined management. Informed allocation.',
-    shortDescription:
-      'Research-driven portfolio management, disciplined capital allocation, and structured investment approaches.',
-    bodyParagraphs: [
-      'Asset management involves the structured management of investment portfolios in accordance with defined objectives, investment mandates, and risk considerations.',
-      'Our intended approach emphasizes independent research, disciplined capital allocation, portfolio evaluation, and responsible investment decisions.',
-    ],
-    areasOfFocus: [
-      'Portfolio strategy',
-      'Investment research',
-      'Asset allocation',
-      'Portfolio risk assessment',
-      'Performance evaluation',
-    ],
-  },
-  {
-    id: 'Fund Management',
-    title: 'Fund Management',
-    subheading: 'Structured strategies. Defined objectives.',
-    shortDescription:
-      'Developing and managing investment strategies around defined mandates, investment objectives, and risk frameworks.',
-    bodyParagraphs: [
-      'Fund management involves developing and overseeing investment strategies designed around specific objectives, mandates, and risk frameworks.',
-      'Our vision is to develop structured investment capabilities supported by research, governance, and disciplined capital allocation.',
-    ],
-    areasOfFocus: [
-      'Investment strategy development',
-      'Fund structuring',
-      'Capital allocation',
-      'Risk management',
-      'Portfolio oversight',
-    ],
-  },
-  {
-    id: 'Investment Banking',
-    title: 'Investment Banking',
-    subheading: 'Strategic perspectives. Financial solutions.',
-    shortDescription:
-      'Strategic financial advisory, corporate finance, capital structuring, and transaction-related advisory.',
-    bodyParagraphs: [
-      'Investment banking supports businesses and institutions through strategic financial advisory and capital-related services.',
-      'Our intended areas of focus include corporate finance, capital structuring, strategic transactions, and financial advisory.',
-    ],
-    areasOfFocus: [
-      'Corporate finance',
-      'Capital structuring',
-      'Strategic financial advisory',
-      'Mergers and acquisitions advisory',
-      'Transaction-related advisory',
-    ],
-  },
-  {
-    id: 'Proprietary Investments',
-    title: 'Proprietary Investments',
-    subheading: 'Independent capital. Independent conviction.',
-    shortDescription:
-      "Independent investment research and the deployment of the company's own capital across selected opportunities.",
-    bodyParagraphs: [
-      "Proprietary investing involves deploying the company's own capital across selected financial opportunities.",
-      'Our approach emphasizes independent research, disciplined decision-making, capital preservation considerations, and a structured evaluation of risk and opportunity.',
-    ],
-    areasOfFocus: [
-      'Independent investment research',
-      'Market analysis',
-      'Capital deployment',
-      'Strategic opportunities',
-      'Portfolio monitoring',
-    ],
-  },
-];
-
-export const INSTITUTIONAL_VALUES: InstitutionalValue[] = [
-  {
-    title: 'Integrity',
-    description: 'Acting honestly, responsibly, and consistently.',
-  },
-  {
-    title: 'Transparency',
-    description:
-      'Communicating clearly about objectives, processes, risks, and responsibilities.',
-  },
-  {
-    title: 'Accountability',
-    description:
-      'Establishing clear responsibilities and structured decision-making.',
-  },
-  {
-    title: 'Confidentiality',
-    description:
-      'Respecting the privacy and security of financial and personal information.',
-  },
-  {
-    title: 'Discipline',
-    description:
-      'Maintaining a structured approach to capital allocation and risk.',
-  },
-];
-
-export const WHY_XD_FRAMEWORK: string[] = [
-  'Clearly defined investment objectives and mandates.',
-  'Research-led decision-making.',
-  'Responsible risk assessment.',
-  'Transparent communication.',
-  'Appropriate governance and oversight.',
-  'Professional conduct and confidentiality.',
-];
-
-export function filterDisciplines(
-  disciplines: BusinessDiscipline[],
+export function filterCapabilities(
+  capabilities: CapabilityItem[],
   category: BusinessCategory
-): BusinessDiscipline[] {
+): CapabilityItem[] {
   if (category === 'All') {
-    return disciplines;
+    return capabilities;
   }
-  return disciplines.filter((item) => item.id === category);
+  return capabilities.filter((item) => item.id === category);
 }
 
 export function buildContactMailto(subject?: string): string {

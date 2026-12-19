@@ -30,16 +30,16 @@ test('computeHeroParallax3D separates parallax depths smoothly on scroll', () =>
   assert.ok(scrolled.growTranslateZpx > top.growTranslateZpx);
 });
 
-test('getMarketCameraPreset resolves distinct presets for each XD CAPITAL discipline', () => {
+test('getMarketCameraPreset resolves distinct presets for each XD CAPITAL division', () => {
   const allPreset = getMarketCameraPreset('All');
-  const assetPreset = getMarketCameraPreset('Asset Management');
-  const fundPreset = getMarketCameraPreset('Fund Management');
-  const bankingPreset = getMarketCameraPreset('Investment Banking');
+  const propPreset = getMarketCameraPreset('Proprietary Trading');
+  const invPreset = getMarketCameraPreset('Investment Management');
+  const resPreset = getMarketCameraPreset('Research and Strategy');
 
   assert.equal(allPreset.activeRingIndex, null);
-  assert.equal(assetPreset.activeRingIndex, 0);
-  assert.equal(fundPreset.activeRingIndex, 1);
-  assert.equal(bankingPreset.activeRingIndex, 2);
+  assert.equal(propPreset.activeRingIndex, 0);
+  assert.equal(invPreset.activeRingIndex, 1);
+  assert.equal(resPreset.activeRingIndex, 2);
 });
 
 test('latLonToSphereXYZ places points accurately at sphere radius', () => {

@@ -66,41 +66,32 @@ export function getMarketCameraPreset(
   category: BusinessCategory
 ): MarketCameraPreset {
   switch (category) {
-    case 'Asset Management':
+    case 'Proprietary Trading':
       return {
         azimuthRad: 0.45,
         elevationRad: 0.3,
         zoom: 1.04,
-        accentHex: 0xc89b3c,
-        focusLabel: 'Asset Management · Research & Allocation Perspective',
+        accentHex: 0xff6b1a,
+        focusLabel: 'Proprietary Trading · Structured Execution & Risk Control',
         activeRingIndex: 0,
       };
-    case 'Fund Management':
+    case 'Investment Management':
       return {
         azimuthRad: -0.75,
         elevationRad: 0.25,
         zoom: 1.02,
-        accentHex: 0x18181b,
-        focusLabel: 'Fund Management · Structured Mandates & Risk',
+        accentHex: 0xd97706,
+        focusLabel: 'Investment Management · Planned Mandate & Portfolio Strategy',
         activeRingIndex: 1,
       };
-    case 'Investment Banking':
+    case 'Research and Strategy':
       return {
         azimuthRad: 1.35,
         elevationRad: 0.28,
         zoom: 1.05,
-        accentHex: 0x10b981,
-        focusLabel: 'Investment Banking · Advisory & Capital Structuring',
+        accentHex: 0xf59e0b,
+        focusLabel: 'Research and Strategy · Independent Market Intelligence',
         activeRingIndex: 2,
-      };
-    case 'Proprietary Investments':
-      return {
-        azimuthRad: 2.25,
-        elevationRad: 0.22,
-        zoom: 1.06,
-        accentHex: 0xd4af37,
-        focusLabel: 'Proprietary Investments · Independent Capital Deployment',
-        activeRingIndex: 0,
       };
     case 'All':
     default:
@@ -108,8 +99,8 @@ export function getMarketCameraPreset(
         azimuthRad: 0.15,
         elevationRad: 0.26,
         zoom: 1,
-        accentHex: 0xc89b3c,
-        focusLabel: 'India Origin · Long-Term Global Institutional Perspective',
+        accentHex: 0xff6b1a,
+        focusLabel: 'XD Capital · Proprietary Trading & Investment Management',
         activeRingIndex: null,
       };
   }

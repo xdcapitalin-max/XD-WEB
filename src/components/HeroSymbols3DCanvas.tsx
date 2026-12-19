@@ -81,7 +81,6 @@ function buildEuroSymbol(): THREE.Group {
   });
   arcGeo.center();
   const arcMesh = new THREE.Mesh(arcGeo);
-  arcMesh.rotation.y = Math.PI;
   arcMesh.position.x = 0.06;
   arcMesh.name = 'body';
   g.add(arcMesh);
@@ -462,6 +461,27 @@ export function HeroSymbols3DCanvas() {
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
+    // Subtle floating molten-gold atmospheric dust specks for cinematic depth
+    const moteCount = 42;
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3] = (Math.sin(i * 12.9898) * 43758.5453 % 1) * 14 - 7;
+      motePos[i * 3 + 1] = ((Math.sin(i * 78.233) * 19283.1) % 1) * 4.4 - 2.2;
+      motePos[i * 3 + 2] = ((Math.sin(i * 39.425) * 28471.7) % 1) * 4 - 2.5;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const moteMat = new THREE.PointsMaterial({
+      color: new THREE.Color('#ffad66'),
+      size: 0.055,
+      transparent: true,
+      opacity: 0.45,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const motes = new THREE.Points(moteGeo, moteMat);
+    scene.add(motes);
+
     const items = specs.map((spec) => {
       const mesh = spec.build();
       assignMaterials(mesh, spec.bodyMat, spec.accentMat);
@@ -563,6 +583,11 @@ export function HeroSymbols3DCanvas() {
       );
       rootGroup.position.y = scrollBias * 0.9;
 
+      if (!prefersReducedMotion) {
+        motes.rotation.y = tSec * 0.035;
+        motes.position.y = Math.sin(tSec * 0.4) * 0.14;
+      }
+
       renderer.render(scene, camera);
     };
 
@@ -594,6 +619,8 @@ export function HeroSymbols3DCanvas() {
           else obj.material.dispose();
         }
       });
+      moteGeo.dispose();
+      moteMat.dispose();
       silverChromeMat.dispose();
       obsidianChromeMat.dispose();
       moltenAmberMat.dispose();

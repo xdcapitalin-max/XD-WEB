@@ -1,41 +1,25 @@
 import { useState } from 'react';
-import { Briefcase, Compass, Landmark, Layers } from 'lucide-react';
-import { BUSINESS_DISCIPLINES, PHILOSOPHY_PRINCIPLES } from '../utils/finance';
+import { Compass, Layers, ShieldAlert } from 'lucide-react';
+import { PHILOSOPHY_FUNDAMENTALS } from '../utils/finance';
 
-const DISCIPLINE_META = [
-  { icon: Layers, tag: 'Mandate', focusCount: '5 Focus Areas' },
-  { icon: Compass, tag: 'Strategy', focusCount: '5 Focus Areas' },
-  { icon: Landmark, tag: 'Advisory', focusCount: '5 Focus Areas' },
-  { icon: Briefcase, tag: 'Principal', focusCount: '5 Focus Areas' },
+const PRINCIPLE_ICONS = [Compass, Layers, ShieldAlert];
+
+const CURVE_NODES = [
+  { x: 46, y: 122, label: 'Research' },
+  { x: 205, y: 92, label: 'Execution' },
+  { x: 364, y: 52, label: 'Risk' },
 ];
 
-const CURVE_POINTS = [
-  { x: 24, y: 128, label: 'Research' },
-  { x: 140, y: 102, label: 'Risk' },
-  { x: 264, y: 112, label: 'Horizon' },
-  { x: 386, y: 54, label: 'Conviction' },
-];
-
-interface StandardsSplitSectionProps {
-  onSelectDiscipline?: (index: number) => void;
-}
-
-export function StandardsSplitSection({
-  onSelectDiscipline,
-}: StandardsSplitSectionProps) {
-  const [selectedDiscIdx, setSelectedDiscIdx] = useState(0);
-  const [selectedPrincipleIdx, setSelectedPrincipleIdx] = useState(1);
-
-  const activeDisc = BUSINESS_DISCIPLINES[selectedDiscIdx] ?? BUSINESS_DISCIPLINES[0];
-  const activePrinciple =
-    PHILOSOPHY_PRINCIPLES[selectedPrincipleIdx] ?? PHILOSOPHY_PRINCIPLES[0];
+export function StandardsSplitSection() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const active = PHILOSOPHY_FUNDAMENTALS[activeIdx] ?? PHILOSOPHY_FUNDAMENTALS[0];
 
   return (
     <section
       id="philosophy"
       className="xd-cards-horizon scroll-mt-20 relative overflow-hidden py-24 sm:py-32"
     >
-      {/* Subtle Top Molten Seam Hairline */}
+      {/* Top Molten Seam Hairline */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FF6B1A]/35 to-transparent"
@@ -47,12 +31,14 @@ export function StandardsSplitSection({
           <div className="xd-eyebrow mb-4 inline-flex items-center">
             Our Philosophy
           </div>
-          <h2 className="xd-headline-sheen font-display text-[clamp(2rem,4.4vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.035em] [text-wrap:balance]">
-            Setting a New Standard in Disciplined Capital
+          <h2 className="xd-headline-sheen font-display text-[clamp(2rem,4.4vw,3.35rem)] font-semibold leading-[1.08] tracking-[-0.035em] [text-wrap:balance]">
+            Capital Deserves a Considered Approach.
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#A1A1AA]">
-            Financial markets are constantly changing. Principles should not.
-            Research, risk discipline, and independent conviction guide every decision.
+            Financial markets demand more than opportunity recognition. They
+            require research, preparation, discipline and a clear understanding
+            of risk. At XD Capital, we believe that a structured investment
+            process is fundamental to making informed financial decisions.
           </p>
         </div>
 
@@ -70,111 +56,105 @@ export function StandardsSplitSection({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none hidden md:block absolute left-1/2 top-[-12%] -translate-x-1/2 h-[124%] w-[2px] bg-gradient-to-b from-transparent via-[#FFB37A]/80 to-transparent opacity-75"
+            className="pointer-events-none hidden md:block absolute left-1/2 top-[-12%] -translate-x-1/2 h-[124%] w-[1.5px] bg-gradient-to-b from-transparent via-[#FFB37A]/70 to-transparent opacity-70"
           />
 
-          {/* LEFT GLASS CARD — Mirrors video "Stock Prices" row list card */}
+          {/* LEFT GLASS CARD — Three Fundamental Principles */}
           <div className="flex flex-col">
-            <div className="xd-obsidian-card flex-1 rounded-2xl p-6 sm:p-7">
-              <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
-                <h3 className="font-display text-sm font-semibold text-white">
-                  Core Disciplines
-                </h3>
-                <span className="font-mono text-[11px] text-[#A1A1AA]">
-                  Intended Scope
-                </span>
-              </div>
+            <div className="xd-obsidian-card flex-1 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
+                  <h3 className="font-display text-sm font-semibold text-white">
+                    Three Fundamental Principles
+                  </h3>
+                  <span className="font-mono text-[11px] text-[#A1A1AA]">
+                    Core Framework
+                  </span>
+                </div>
 
-              <div
-                role="group"
-                aria-label="Inspect XD CAPITAL intended business disciplines"
-                className="mt-3 divide-y divide-white/[0.05]"
-              >
-                {BUSINESS_DISCIPLINES.map((disc, idx) => {
-                  const meta = DISCIPLINE_META[idx] ?? DISCIPLINE_META[0];
-                  const Icon = meta.icon;
-                  const isActive = idx === selectedDiscIdx;
-                  return (
-                    <button
-                      key={disc.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => {
-                        setSelectedDiscIdx(idx);
-                        onSelectDiscipline?.(idx);
-                      }}
-                      className={`group flex w-full items-center justify-between gap-4 rounded-xl px-3 py-3.5 text-left transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
-                        isActive
-                          ? 'bg-gradient-to-r from-[#FF6B1A]/18 via-[#FF6B1A]/8 to-transparent'
-                          : 'hover:bg-white/[0.04]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
+                <div
+                  role="group"
+                  aria-label="Inspect XD Capital fundamental principles"
+                  className="mt-3.5 divide-y divide-white/[0.05]"
+                >
+                  {PHILOSOPHY_FUNDAMENTALS.map((item, idx) => {
+                    const Icon = PRINCIPLE_ICONS[idx] ?? Compass;
+                    const isActive = idx === activeIdx;
+                    return (
+                      <button
+                        key={item.num}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setActiveIdx(idx)}
+                        className={`group flex w-full items-start justify-between gap-4 rounded-xl px-3.5 py-4 text-left transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
+                          isActive
+                            ? 'bg-gradient-to-r from-[#FF6B1A]/18 via-[#FF6B1A]/8 to-transparent'
+                            : 'hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3.5 min-w-0">
+                          <span
+                            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                              isActive
+                                ? 'border-[#FF6B1A]/60 bg-[#FF6B1A]/20 text-[#FFB37A]'
+                                : 'border-white/10 bg-white/[0.04] text-[#D4D4D8] group-hover:border-white/20'
+                            }`}
+                          >
+                            <Icon className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-medium text-white">
+                              {item.num}. {item.title}
+                            </div>
+                            <p className="mt-1 text-xs leading-relaxed text-[#9A9AA3]">
+                              {item.detail}
+                            </p>
+                          </div>
+                        </div>
                         <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                            isActive
-                              ? 'border-[#FF6B1A]/60 bg-[#FF6B1A]/20 text-[#FFB37A]'
-                              : 'border-white/10 bg-white/[0.04] text-[#D4D4D8] group-hover:border-white/20'
+                          className={`shrink-0 font-mono text-[11px] tabular-nums pt-1 ${
+                            isActive ? 'text-[#FF944D]' : 'text-[#71717A]'
                           }`}
                         >
-                          <Icon className="h-4 w-4" aria-hidden="true" />
+                          {item.shortLabel}
                         </span>
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-medium text-white">
-                            {disc.title}
-                          </div>
-                          <div className="truncate text-xs text-[#9A9AA3]">
-                            {disc.subheading}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <div
-                          className={`font-mono text-xs tabular-nums ${
-                            isActive ? 'text-[#FF944D]' : 'text-[#E4E4E7]'
-                          }`}
-                        >
-                          {meta.tag}
-                        </div>
-                        <div className="text-[11px] text-[#71717A]">
-                          0{idx + 1} · {meta.focusCount}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-white/[0.06] bg-black/40 px-4 py-3 text-xs leading-relaxed text-[#D4D4D8]">
-                <span className="font-semibold text-white">{activeDisc.title}:</span>{' '}
-                {activeDisc.shortDescription}
+              <div className="mt-5 rounded-xl border border-white/[0.06] bg-black/40 px-4 py-3 text-xs leading-relaxed text-[#D4D4D8]">
+                <span className="font-semibold text-white">Structured Focus:</span>{' '}
+                Informed financial decisions begin with clear thinking,
+                preparation, and defined process controls.
               </div>
             </div>
 
             <p className="mt-5 px-1 text-[13px] leading-relaxed text-[#9A9AA3]">
               <strong className="font-semibold text-white">
-                Research Before Decisions.
+                Structured Investment Process.
               </strong>{' '}
-              Every investment begins with understanding, fundamental analysis,
-              and independent evaluation.
+              Every thesis is grounded in preparation, clarity, and evidence
+              before capital is committed.
             </p>
           </div>
 
-          {/* RIGHT GLASS CARD — Mirrors video "$61,493.37" glowing amber curve card */}
+          {/* RIGHT GLASS CARD — Mirrors video glowing amber curve panel */}
           <div className="flex flex-col">
             <div className="xd-obsidian-card flex-1 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="font-mono text-[11px] uppercase tracking-wider text-[#9A9AA3]">
-                      Long-Term Horizon
+                      Conceptual Framework
                     </div>
-                    <div className="mt-2 font-display text-3xl sm:text-[34px] font-semibold tracking-tight text-white tabular-nums">
-                      0{selectedPrincipleIdx + 1} · {activePrinciple.title.split(' ')[0]}
+                    <div className="mt-2 font-display text-2xl sm:text-[30px] font-semibold tracking-tight text-white">
+                      {active.num} · {active.title}
                     </div>
                   </div>
-                  <span className="font-mono text-[11px] text-[#FF944D]">
-                    Origin · India
+                  <span className="font-mono text-[11px] text-[#FF944D] shrink-0">
+                    Planning Stage
                   </span>
                 </div>
 
@@ -184,12 +164,12 @@ export function StandardsSplitSection({
                     viewBox="0 0 410 156"
                     className="h-[156px] w-full overflow-visible"
                     role="img"
-                    aria-label="Conceptual long-term investment principle horizon curve"
+                    aria-label="Conceptual curve connecting research-led thinking, disciplined execution, and risk awareness"
                   >
                     <defs>
                       <linearGradient id="xdCurveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%" stopColor="#7C2D12" />
-                        <stop offset="42%" stopColor="#EA580C" />
+                        <stop offset="45%" stopColor="#EA580C" />
                         <stop offset="78%" stopColor="#FF8A3D" />
                         <stop offset="100%" stopColor="#FFD2AD" />
                       </linearGradient>
@@ -206,7 +186,6 @@ export function StandardsSplitSection({
                       </filter>
                     </defs>
 
-                    {/* Faint horizon grid lines */}
                     {[40, 78, 116].map((y) => (
                       <line
                         key={y}
@@ -219,15 +198,13 @@ export function StandardsSplitSection({
                       />
                     ))}
 
-                    {/* Shaded molten area beneath conceptual curve */}
                     <path
-                      d="M16 146 L24 128 C78 112 96 102 140 102 C188 102 220 122 264 112 C314 100 342 64 386 54 L394 146 Z"
+                      d="M24 146 L46 122 C106 108 150 100 205 92 C264 84 308 66 364 52 L386 146 Z"
                       fill="url(#xdCurveArea)"
                     />
 
-                    {/* Primary glowing curve */}
                     <path
-                      d="M24 128 C78 112 96 102 140 102 C188 102 220 122 264 112 C314 100 342 64 386 54"
+                      d="M46 122 C106 108 150 100 205 92 C264 84 308 66 364 52"
                       fill="none"
                       stroke="url(#xdCurveStroke)"
                       strokeWidth="2.8"
@@ -235,12 +212,11 @@ export function StandardsSplitSection({
                       filter="url(#xdCurveGlow)"
                     />
 
-                    {/* Interactive principle nodes */}
-                    {CURVE_POINTS.map((pt, idx) => {
-                      const active = idx === selectedPrincipleIdx;
+                    {CURVE_NODES.map((pt, idx) => {
+                      const isActive = idx === activeIdx;
                       return (
                         <g key={pt.label}>
-                          {active && (
+                          {isActive && (
                             <>
                               <line
                                 x1={pt.x}
@@ -253,7 +229,7 @@ export function StandardsSplitSection({
                               <circle
                                 cx={pt.x}
                                 cy={pt.y}
-                                r="11"
+                                r="12"
                                 fill="rgba(255,107,26,0.28)"
                               />
                             </>
@@ -261,9 +237,9 @@ export function StandardsSplitSection({
                           <circle
                             cx={pt.x}
                             cy={pt.y}
-                            r={active ? '5.2' : '3.5'}
-                            fill={active ? '#FFD7B5' : '#52525B'}
-                            stroke={active ? '#FF6B1A' : 'rgba(255,255,255,0.25)'}
+                            r={isActive ? '5.4' : '3.6'}
+                            fill={isActive ? '#FFD7B5' : '#52525B'}
+                            stroke={isActive ? '#FF6B1A' : 'rgba(255,255,255,0.25)'}
                             strokeWidth="1.5"
                           />
                         </g>
@@ -271,22 +247,22 @@ export function StandardsSplitSection({
                     })}
                   </svg>
 
-                  {/* Principle Selector Tabs */}
+                  {/* Principle Tabs */}
                   <div
                     role="group"
-                    aria-label="Select XD CAPITAL investment principle"
-                    className="mt-2 grid grid-cols-4 gap-1.5"
+                    aria-label="Select principle stage on conceptual curve"
+                    className="mt-2 grid grid-cols-3 gap-2"
                   >
-                    {CURVE_POINTS.map((pt, idx) => {
-                      const active = idx === selectedPrincipleIdx;
+                    {CURVE_NODES.map((pt, idx) => {
+                      const isActive = idx === activeIdx;
                       return (
                         <button
                           key={pt.label}
                           type="button"
-                          aria-pressed={active}
-                          onClick={() => setSelectedPrincipleIdx(idx)}
-                          className={`rounded-md py-1.5 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
-                            active
+                          aria-pressed={isActive}
+                          onClick={() => setActiveIdx(idx)}
+                          className={`rounded-md py-1.5 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
+                            isActive
                               ? 'bg-[#FF6B1A]/20 text-[#FFD2AD] border border-[#FF6B1A]/45'
                               : 'border border-transparent text-[#71717A] hover:text-[#D4D4D8] hover:bg-white/[0.04]'
                           }`}
@@ -300,24 +276,24 @@ export function StandardsSplitSection({
               </div>
 
               <div
-                key={activePrinciple.num}
+                key={active.num}
                 className="xd-panel-fade mt-5 rounded-xl border border-white/[0.06] bg-black/40 px-4 py-3.5"
               >
                 <div className="text-xs font-semibold text-white">
-                  {activePrinciple.num}. {activePrinciple.title}
+                  {active.num}. {active.title}
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">
-                  {activePrinciple.description}
+                  {active.description}
                 </p>
               </div>
             </div>
 
             <p className="mt-5 px-1 text-[13px] leading-relaxed text-[#9A9AA3]">
               <strong className="font-semibold text-white">
-                Risk Before Returns.
+                Risk Awareness.
               </strong>{' '}
-              Preserving capital is central to responsible investment management
-              and defined institutional mandates.
+              Understanding potential downside risks and controls is integral to
+              responsible decision-making across market cycles.
             </p>
           </div>
         </div>

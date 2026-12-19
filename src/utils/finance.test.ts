@@ -1,33 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BUSINESS_DISCIPLINES,
+  ABOUT_PARAGRAPHS,
+  BRAND_IDENTITY,
+  CAPABILITIES_DATA,
   CONTACT_DIALOGUE_TOPICS,
   CONTACT_EMAIL,
+  INVESTMENT_APPROACH_STAGES,
+  PHILOSOPHY_FUNDAMENTALS,
   buildContactMailto,
-  filterDisciplines,
+  filterCapabilities,
 } from './finance';
 import { getHashForPage, resolvePageFromHash } from './navigation';
 
-test('resolvePageFromHash and getHashForPage map all five primary routes deterministically', () => {
+test('resolvePageFromHash and getHashForPage map all XD Capital sections cleanly', () => {
   assert.equal(resolvePageFromHash(''), 'home');
   assert.equal(resolvePageFromHash('#home'), 'home');
   assert.equal(resolvePageFromHash('#philosophy'), 'philosophy');
   assert.equal(resolvePageFromHash('#our-philosophy'), 'philosophy');
-  assert.equal(resolvePageFromHash('#what-we-do'), 'what-we-do');
+  assert.equal(resolvePageFromHash('#capabilities'), 'capabilities');
+  assert.equal(resolvePageFromHash('#what-we-do'), 'capabilities');
+  assert.equal(resolvePageFromHash('#approach'), 'approach');
+  assert.equal(resolvePageFromHash('#intelligence'), 'intelligence');
   assert.equal(resolvePageFromHash('#about'), 'about');
-  assert.equal(resolvePageFromHash('#about-xd-capital'), 'about');
   assert.equal(resolvePageFromHash('#contact'), 'contact');
-  assert.equal(resolvePageFromHash('#private-access'), 'contact');
-  assert.equal(getHashForPage('what-we-do'), '#what-we-do');
-  assert.equal(getHashForPage('contact'), '#contact');
+  assert.equal(getHashForPage('capabilities'), '#capabilities');
+  assert.equal(getHashForPage('intelligence'), '#intelligence');
 });
 
-test('filterDisciplines returns all four or filtered institutional categories', () => {
-  assert.equal(filterDisciplines(BUSINESS_DISCIPLINES, 'All').length, 4);
-  const banking = filterDisciplines(BUSINESS_DISCIPLINES, 'Investment Banking');
-  assert.equal(banking.length, 1);
-  assert.equal(banking[0].title, 'Investment Banking');
+test('content arrays preserve exact required XD Capital divisions, principles, and stages', () => {
+  assert.equal(BRAND_IDENTITY.status, 'Planning to Launch');
+  assert.equal(PHILOSOPHY_FUNDAMENTALS.length, 3);
+  assert.equal(CAPABILITIES_DATA.length, 3);
+  assert.equal(INVESTMENT_APPROACH_STAGES.length, 4);
+  assert.equal(ABOUT_PARAGRAPHS.length, 6);
+  assert.equal(filterCapabilities(CAPABILITIES_DATA, 'All').length, 3);
+  const prop = filterCapabilities(CAPABILITIES_DATA, 'Proprietary Trading');
+  assert.equal(prop.length, 1);
+  assert.equal(prop[0].focusAreas.length, 6);
 });
 
 test('buildContactMailto produces valid mailto links for xdcapital.in@gmail.com', () => {
@@ -35,6 +45,6 @@ test('buildContactMailto produces valid mailto links for xdcapital.in@gmail.com'
   assert.equal(buildContactMailto(), 'mailto:xdcapital.in@gmail.com');
   assert.equal(
     buildContactMailto(CONTACT_DIALOGUE_TOPICS[0].subject),
-    'mailto:xdcapital.in@gmail.com?subject=XD%20CAPITAL%20%E2%80%94%20Institutional%20Enquiry'
+    'mailto:xdcapital.in@gmail.com?subject=XD%20CAPITAL%20%E2%80%94%20General%20Enquiry'
   );
 });
