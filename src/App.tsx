@@ -4,6 +4,7 @@ import {
   GLOBAL_HUBS,
   InteractiveGlobeCanvas,
 } from './components/InteractiveGlobeCanvas';
+import { IridescentRibbonCanvas } from './components/iridescent/IridescentRibbonCanvas';
 import { HeroCoinRingCanvas } from './components/tda/HeroCoinRingCanvas';
 import { IsometricCubeGridCanvas } from './components/tda/IsometricCubeGridCanvas';
 import { MatrixMosaicCanvas } from './components/tda/MatrixMosaicCanvas';
@@ -94,6 +95,9 @@ export function App() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-black text-white">
+      {/* Full-viewport background-only 3D iridescent box helix ribbon */}
+      <IridescentRibbonCanvas />
+
       {/* Persistent minimal left-edge scroll rail */}
       <ScrollProgressRail />
 
@@ -101,7 +105,7 @@ export function App() {
       <ScrollRobotCompanion />
 
       {/* Pure-black minimal top navigation */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.06] bg-black/85 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.06] bg-black/72 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <a
             href="#hero"
@@ -159,14 +163,14 @@ export function App() {
         </div>
       </header>
 
-      <main className="relative z-10 bg-black">
+      <main className="relative z-10">
         {/* ================================================================
             HERO — Pure black + "Change Your Investing Game With Us" above
             compact coin ring ("Diversified portfolio" centered inside)
            ================================================================ */}
         <section
           id="hero"
-          className="relative flex min-h-[100svh] w-full flex-col items-center justify-center bg-black px-4 pb-10 pt-24 text-center sm:px-6"
+          className="relative flex min-h-[100svh] w-full flex-col items-center justify-center px-4 pb-10 pt-24 text-center sm:px-6"
         >
           <div className="mx-auto flex w-full max-w-4xl flex-col items-center">
             <h1
@@ -208,7 +212,7 @@ export function App() {
            ================================================================ */}
         <section
           id="divisions"
-          className="w-full scroll-mt-20 bg-black px-4 py-16 sm:px-6 sm:py-20"
+          className="w-full scroll-mt-20 px-4 py-16 sm:px-6 sm:py-20"
         >
           <div className="mx-auto max-w-6xl">
             <div className="text-center">
@@ -245,7 +249,7 @@ export function App() {
         {/* ================================================================
             OVERVIEW GRID
            ================================================================ */}
-        <section className="w-full bg-black px-4 py-12 sm:px-6 sm:py-16">
+        <section className="w-full px-4 py-12 sm:px-6 sm:py-16">
           <div
             data-robo-perch="overview-grid"
             className="xd-glass-dark mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/[0.07] rounded-2xl sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
@@ -263,7 +267,7 @@ export function App() {
         {/* ================================================================
             MISSION / PRINCIPLES
            ================================================================ */}
-        <section className="w-full bg-black px-4 py-12 sm:px-6 sm:py-16">
+        <section className="w-full px-4 py-12 sm:px-6 sm:py-16">
           <div
             data-robo-perch="mission-block"
             className="xd-glass-dark mx-auto max-w-6xl rounded-2xl p-6 sm:p-10"
@@ -289,7 +293,7 @@ export function App() {
            ================================================================ */}
         <section
           id="global"
-          className="w-full scroll-mt-20 bg-black px-4 pb-6 pt-14 sm:px-6 sm:pt-16"
+          className="w-full scroll-mt-20 px-4 pb-6 pt-14 sm:px-6 sm:pt-16"
         >
           <div className="mx-auto max-w-6xl">
             <div
@@ -324,7 +328,7 @@ export function App() {
            ================================================================ */}
         <section
           id="calculator"
-          className="w-full scroll-mt-20 bg-black px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-10"
+          className="w-full scroll-mt-20 px-4 pb-4 pt-8 sm:px-6 sm:pb-6 sm:pt-10"
         >
           <div className="mx-auto max-w-6xl">
             <div className="mb-7 text-center">
@@ -340,27 +344,26 @@ export function App() {
         </section>
 
         {/* ================================================================
-            FRAMEWORK + ISOMETRIC CUBE GRID
+            FLOATING 3D ISOMETRIC CUBE GRID + FRAMEWORK
            ================================================================ */}
-        <section className="w-full bg-black px-4 py-14 sm:px-6 sm:py-20">
+        <section className="w-full px-4 pb-14 pt-1 sm:px-6 sm:pb-16 sm:pt-2">
           <div className="mx-auto max-w-6xl">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-8">
-                {FRAMEWORK_STEPS.map((item, idx) => (
-                  <div
-                    key={item.step}
-                    data-robo-perch={idx === 1 ? 'framework-center-card' : undefined}
-                    className="xd-glass-dark rounded-2xl p-6"
-                  >
-                    <span className="font-mono text-xs text-[#62B8FF]">{item.step}</span>
-                    <h3 className="mt-3 text-lg font-semibold text-white">{item.title}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#9BB4DD]">{item.body}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="h-[240px] w-full overflow-hidden rounded-2xl border border-[#5CCBFF]/15 bg-black lg:col-span-4">
-                <IsometricCubeGridCanvas />
-              </div>
+            <div className="mx-auto mb-6 h-[170px] w-full max-w-3xl sm:mb-8 sm:h-[200px]">
+              <IsometricCubeGridCanvas />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {FRAMEWORK_STEPS.map((item, idx) => (
+                <div
+                  key={item.step}
+                  data-robo-perch={idx === 1 ? 'framework-center-card' : undefined}
+                  className="xd-glass-dark rounded-2xl p-6"
+                >
+                  <span className="font-mono text-xs text-[#62B8FF]">{item.step}</span>
+                  <h3 className="mt-3 text-lg font-semibold text-white">{item.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#9BB4DD]">{item.body}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -368,7 +371,7 @@ export function App() {
         {/* ================================================================
             ASSET CLASSES
            ================================================================ */}
-        <section className="w-full bg-black px-4 py-10 sm:px-6 sm:py-14">
+        <section className="w-full px-4 py-10 sm:px-6 sm:py-14">
           <div
             data-robo-perch="assets-card"
             className="xd-glass-dark mx-auto max-w-6xl rounded-2xl p-6 sm:p-8"
@@ -399,7 +402,7 @@ export function App() {
         {/* ================================================================
             MATRIX MOSAIC + WARP TUNNEL BANNER
            ================================================================ */}
-        <section className="relative mx-auto my-12 w-full max-w-6xl overflow-hidden rounded-3xl border border-[#5CCBFF]/18 bg-black px-6 py-20 sm:my-16 sm:px-10 sm:py-24">
+        <section className="relative mx-auto my-12 w-full max-w-6xl overflow-hidden rounded-3xl border border-[#5CCBFF]/18 bg-black/68 px-6 py-20 backdrop-blur-md sm:my-16 sm:px-10 sm:py-24">
           <div className="pointer-events-none absolute inset-0 opacity-65">
             <MatrixMosaicCanvas />
           </div>
@@ -434,7 +437,7 @@ export function App() {
         <SphereContactSection />
       </main>
 
-      <footer className="border-t border-white/[0.08] bg-black px-4 py-8 text-xs text-[#7D96C0] sm:px-6">
+      <footer className="relative z-10 border-t border-white/[0.08] bg-black/68 px-4 py-8 text-xs text-[#7D96C0] backdrop-blur-md sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
           <XdCapitalLogo variant="light" size="sm" className="h-5" />
           <a href={`mailto:${CONTACT_EMAIL}`} className="transition-colors hover:text-white">

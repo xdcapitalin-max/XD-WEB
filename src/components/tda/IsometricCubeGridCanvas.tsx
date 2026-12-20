@@ -106,10 +106,10 @@ export function IsometricCubeGridCanvas({ className = '' }: IsometricCubeGridCan
       ctx.clearRect(0, 0, width, height);
 
       const cx = width * 0.5;
-      const cy = height * 0.54;
+      const cy = height * 0.55;
       const gridN = width < 640 ? 3 : 4;
-      const tileR = Math.min(width, height) * (width < 640 ? 0.095 : 0.078);
-      const spacing = tileR * 1.12;
+      const tileR = Math.min(width, height) * (width < 640 ? 0.105 : 0.095);
+      const spacing = tileR * 1.18;
 
       const cubes: Array<{ gx: number; gy: number; dist: number; order: number }> = [];
       for (let gx = -gridN; gx <= gridN; gx++) {

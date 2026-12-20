@@ -47,7 +47,7 @@ export function SphereContactSection() {
   return (
     <section
       id="contact"
-      className="relative flex min-h-[96svh] w-full scroll-mt-20 items-center justify-center overflow-hidden bg-black px-4 py-20 sm:px-6"
+      className="relative flex min-h-[96svh] w-full scroll-mt-20 items-center justify-center overflow-hidden px-4 py-20 sm:px-6"
     >
       {/* Glowing orbital particle sphere canvas (video 00:37–00:41) */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

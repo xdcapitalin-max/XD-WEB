@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 /**
- * Rounded rectangular glass slab geometry for the continuous iridescent helix ribbon.
+ * Rounded rectangular beveled glass slab geometry for the continuous 3D serpentine ribbon.
  */
 function createRoundedSlabGeometry(
   width: number,
@@ -28,10 +28,10 @@ function createRoundedSlabGeometry(
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: true,
-    bevelThickness: 0.022,
-    bevelSize: 0.02,
-    bevelSegments: 3,
-    curveSegments: 8,
+    bevelThickness: 0.024,
+    bevelSize: 0.022,
+    bevelSegments: 2,
+    curveSegments: 5,
   });
   geo.center();
   return geo;
@@ -64,12 +64,13 @@ const IRIDESCENT_FRAGMENT = /* glsl */ `
   uniform float uTime;
 
   vec3 thinFilmPalette(float t) {
-    // Rich translucent prism spectrum: cyan -> sky blue -> violet -> rose pink -> aqua
-    vec3 c1 = vec3(0.28, 0.90, 1.00);  // vivid cyan
-    vec3 c2 = vec3(0.45, 0.62, 1.00);  // sky periwinkle
-    vec3 c3 = vec3(0.76, 0.45, 1.00);  // iridescent violet
-    vec3 c4 = vec3(1.00, 0.50, 0.84);  // holographic pink
-    vec3 c5 = vec3(0.62, 0.96, 0.98);  // icy pearl
+    // Luminous prism spectrum tuned for pure-black luxury aesthetics:
+    // electric cyan -> ice sky blue -> iridescent violet -> soft rose magenta -> aqua
+    vec3 c1 = vec3(0.24, 0.88, 1.00);
+    vec3 c2 = vec3(0.38, 0.58, 1.00);
+    vec3 c3 = vec3(0.70, 0.42, 1.00);
+    vec3 c4 = vec3(0.96, 0.46, 0.84);
+    vec3 c5 = vec3(0.56, 0.96, 0.98);
     float f = fract(t) * 4.0;
     if (f < 1.0) return mix(c1, c2, f);
     if (f < 2.0) return mix(c2, c3, f - 1.0);
@@ -82,41 +83,80 @@ const IRIDESCENT_FRAGMENT = /* glsl */ `
     vec3 V = normalize(vViewDir);
 
     float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndv, 1.85);
-    float edgeHighlight = pow(1.0 - ndv, 3.2);
+    float fresnel = pow(1.0 - ndv, 1.65);
+    float edgeHighlight = pow(1.0 - ndv, 3.0);
 
     // Distance to rounded slab edge for authentic glowing refractive rim
-    vec2 q = abs(vLocalPos.xy) / vec2(0.95, 0.54);
-    float border = smoothstep(0.72, 1.02, max(q.x, q.y));
+    vec2 q = abs(vLocalPos.xy) / vec2(0.86, 0.48);
+    float border = smoothstep(0.66, 1.0, max(q.x, q.y));
+    float innerRim = smoothstep(0.45, 0.95, max(q.x, q.y));
 
-    float phase = vSliceU * 1.15 + fresnel * 1.25 + N.y * 0.45 + N.x * 0.35 + uTime * 0.045;
+    // Fast chromatic shimmer racing smoothly down the slithering coils
+    float phase = vSliceU * 2.4 - uTime * 0.34 + fresnel * 1.35 + N.y * 0.42 + N.x * 0.34;
     vec3 irid = thinFilmPalette(phase);
+    vec3 iridAlt = thinFilmPalette(phase + 0.36);
 
-    // Clean pearl-frosted glass core transitioning to luminous rainbow bevel edges
-    vec3 pearlBase = vec3(0.93, 0.95, 0.99);
-    vec3 lightDir = normalize(vec3(0.55, 0.78, 0.65));
-    float spec = pow(max(dot(reflect(-lightDir, N), V), 0.0), 28.0);
+    // Key directional lighting for glossy acrylic bevel reflections
+    vec3 lightDir = normalize(vec3(0.52, 0.82, 0.62));
+    vec3 fillDir = normalize(vec3(-0.65, -0.35, 0.55));
     float diff = 0.5 + 0.5 * dot(N, lightDir);
+    float spec = pow(max(dot(reflect(-lightDir, N), V), 0.0), 34.0);
+    float fillSpec = pow(max(dot(reflect(-fillDir, N), V), 0.0), 18.0);
 
-    // Deeper chroma along side bevels and edges (faithful to reference video)
-    float sideFace = 1.0 - smoothstep(0.18, 0.65, abs(N.z));
-    vec3 color = mix(pearlBase * (0.88 + 0.14 * diff), irid, clamp(fresnel * 0.92 + border * 0.78 + sideFace * 0.65, 0.0, 0.96));
+    // Deep smoked sapphire-obsidian glass body (ultra-clean behind white & cyan text)
+    vec3 glassCore = vec3(0.028, 0.06, 0.15) * (0.65 + 0.45 * diff);
+    glassCore = mix(glassCore, iridAlt * 0.42, innerRim * 0.52);
 
-    // Crisp violet/cyan inner refraction ribbon tint
-    vec3 innerTint = thinFilmPalette(phase + 0.38);
-    color = mix(color, innerTint, 0.24 * (1.0 - ndv));
+    // Vivid holographic iridescence concentrated along beveled rims & side faces
+    float sideFace = 1.0 - smoothstep(0.16, 0.62, abs(N.z));
+    float rimMix = clamp(fresnel * 0.9 + border * 0.9 + sideFace * 0.85, 0.0, 1.0);
+    vec3 color = mix(glassCore, irid * 1.05, rimMix);
 
-    // White specular gleam along beveled edge
-    color += vec3(1.0, 0.99, 1.0) * (spec * 0.55 + edgeHighlight * 0.28);
+    // Crisp icy-white specular gleam along rounded bevel edges
+    color += vec3(0.92, 0.98, 1.0) * (spec * 0.72 + edgeHighlight * 0.28) + iridAlt * (fillSpec * 0.30);
 
-    float alpha = clamp(0.46 + border * 0.46 + sideFace * 0.42 + fresnel * 0.38, 0.44, 0.94);
+    // Airy translucent faces with glowing prism bevel rims (truly background-first)
+    float alpha = clamp(0.11 + innerRim * 0.10 + border * 0.44 + sideFace * 0.52 + fresnel * 0.30 + spec * 0.22, 0.09, 0.78);
     gl_FragColor = vec4(color, alpha);
   }
 `;
 
+interface PoseKeyframe {
+  p: number;
+  gx: number;
+  gy: number;
+  rx: number;
+  ry: number;
+  rz: number;
+  twistBias: number;
+  waveAmpY: number;
+  waveAmpZ: number;
+}
+
 /**
- * Scroll-choreographed 3D iridescent holographic glass louver ribbon matching
- * the exact sweeping motion and chromatic glass dispersion of the reference video.
+ * Computes the serpentine spine point at normalized position `centered` (-1..1).
+ */
+function sampleSnakeSpine(
+  centered: number,
+  t: number,
+  fanSpacing: number,
+  ampY: number,
+  ampZ: number
+): [number, number, number] {
+  const x = centered * fanSpacing;
+  const y =
+    Math.sin(centered * 4.2 - t * 2.85) * ampY +
+    Math.sin(centered * 7.8 - t * 4.6) * (ampY * 0.24) +
+    Math.cos(centered * 2.1 + t * 1.55) * (ampY * 0.22);
+  const z =
+    Math.cos(centered * 3.6 - t * 2.55) * ampZ +
+    Math.sin(centered * 6.4 - t * 3.9) * (ampZ * 0.26);
+  return [x, y, z];
+}
+
+/**
+ * Full-bleed scroll-choreographed 3D iridescent box snake ribbon spanning past both
+ * viewport edges so neither end is ever visible at any scroll position or aspect ratio.
  */
 export function IridescentRibbonCanvas() {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -150,7 +190,7 @@ export function IridescentRibbonCanvas() {
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 60);
-    camera.position.set(0, 0, 9.8);
+    camera.position.set(0, 0, 10.2);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
@@ -166,21 +206,23 @@ export function IridescentRibbonCanvas() {
     const ribbonGroup = new THREE.Group();
     scene.add(ribbonGroup);
 
-    const slabCount = 40;
-    const slabGeo = createRoundedSlabGeometry(1.66, 0.92, 0.13, 0.068);
+    // Extra-long ribbon (74 tightly packed slabs spanning ±13.2 units) guarantees
+    // neither start nor end is ever exposed even on ultrawide screens or steep twists.
+    const slabCount = 74;
+    const fanSpacing = 13.2;
+    const slabGeo = createRoundedSlabGeometry(1.74, 0.94, 0.14, 0.064);
     const materials: THREE.ShaderMaterial[] = [];
     const slabs: THREE.Mesh[] = [];
 
-    const edgeGeo = new THREE.EdgesGeometry(slabGeo, 26);
+    const edgeGeo = new THREE.EdgesGeometry(slabGeo, 46);
     const edgeMat = new THREE.LineBasicMaterial({
-      color: 0xe6f2ff,
+      color: 0xbde8ff,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.16,
     });
 
     for (let i = 0; i < slabCount; i++) {
-      const u = i / (slabCount - 1); // 0..1
-      const centered = (u - 0.5) * 2; // -1..1
+      const u = i / (slabCount - 1);
 
       const mat = new THREE.ShaderMaterial({
         vertexShader: IRIDESCENT_VERTEX,
@@ -196,17 +238,6 @@ export function IridescentRibbonCanvas() {
       materials.push(mat);
 
       const mesh = new THREE.Mesh(slabGeo, mat);
-      // Fan spine along X with subtle arc height and continuous helix twist
-      mesh.position.set(
-        centered * 6.8,
-        Math.sin(centered * 1.15) * 0.22,
-        Math.cos(centered * 1.4) * 0.18
-      );
-      mesh.rotation.set(
-        0.18,
-        0.42 + centered * 0.22,
-        centered * 1.18 + 0.35
-      );
       const edge = new THREE.LineSegments(edgeGeo, edgeMat);
       mesh.add(edge);
 
@@ -214,108 +245,127 @@ export function IridescentRibbonCanvas() {
       slabs.push(mesh);
     }
 
+    const tmpWorldPos = new THREE.Vector3();
+    const sortedIndices = Array.from({ length: slabCount }, (_, i) => i);
+    const slabDepths = new Float32Array(slabCount);
+
     const getTargetScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       return THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
     };
 
+    const getKeyframes = (isMobile: boolean): PoseKeyframe[] => [
+      // Hero: dynamic diagonal serpentine weave crossing edge-to-edge
+      { p: 0.0, gx: 0, gy: 0.06, rx: 0.16, ry: -0.14, rz: 0.44, twistBias: 0.25, waveAmpY: 0.95, waveAmpZ: 0.72 },
+      // Divisions / Overview: lower diagonal coil flexing behind frosted cards
+      { p: 0.25, gx: 0, gy: -0.42, rx: -0.1, ry: 0.12, rz: 0.22, twistBias: 1.05, waveAmpY: 1.15, waveAmpZ: 0.85 },
+      // Global / Calculator: wide sinuous wave undulating across the lower frame
+      { p: 0.5, gx: 0, gy: isMobile ? -1.85 : -1.72, rx: -0.16, ry: 0.16, rz: 0.06, twistBias: 1.6, waveAmpY: 1.05, waveAmpZ: 0.82 },
+      // Framework / Asset Exposure: counter-diagonal snake rising swiftly back up
+      { p: 0.75, gx: 0, gy: 0.72, rx: 0.14, ry: -0.14, rz: -0.28, twistBias: 0.35, waveAmpY: 1.2, waveAmpZ: 0.86 },
+      // Contact / Footer: sweeping gracefully across the upper background above sphere
+      { p: 1.0, gx: 0, gy: isMobile ? 2.45 : 2.38, rx: 0.2, ry: -0.18, rz: 0.16, twistBias: -0.75, waveAmpY: 0.92, waveAmpZ: 0.72 },
+    ];
+
     let targetP = getTargetScroll();
     let curP = targetP;
-    let targetPtrX = 0;
-    let targetPtrY = 0;
-    let curPtrX = 0;
-    let curPtrY = 0;
     let active = true;
     let frameId = 0;
     let lastMs = performance.now();
-    let elapsed = 0;
+    let idleTime = 0;
 
-    // Choreographed ribbon pose keyframes synced identically to the reference video:
-    // p = 0.0 -> diagonal across Hero (bottom-left to top-right)
-    // p = 0.5 -> tucked sweeping across lower-left / bottom behind the 3 frosted cards
-    // p = 1.0 -> floating across upper-right above "Still have unanswered questions?"
-    const applyPose = (p: number, t: number, px: number, py: number) => {
+    const applyPose = (p: number, ambient: number) => {
       const isMobile = width < 768;
-      const baseScale = isMobile ? 0.62 : width < 1100 ? 0.8 : 0.92;
+      // Scale keeps density rich while ensuring ±13.2 extends well past every viewport width
+      const baseScale = isMobile ? 0.72 : width < 1100 ? 0.82 : 0.88;
+      const kfs = getKeyframes(isMobile);
 
-      let gx = 0;
-      let gy = 0;
-      let rz = 0.56;
-      let ry = -0.16;
-      let rx = 0.14;
-      let twistBias = 0;
-      let fanSpacing = 6.9;
+      const clampedP = THREE.MathUtils.clamp(p, 0, 1);
+      // Fast scroll-driven serpentine phase (only swings rapidly while scrolling)
+      const t = 0.35 + clampedP * 5.2;
 
-      if (p <= 0.5) {
-        const k = THREE.MathUtils.smoothstep(p / 0.5, 0, 1);
-        gx = THREE.MathUtils.lerp(-0.15, -0.45, k);
-        gy = THREE.MathUtils.lerp(0.68, isMobile ? -3.05 : -2.72, k);
-        rz = THREE.MathUtils.lerp(0.56, 0.16, k);
-        ry = THREE.MathUtils.lerp(-0.16, 0.18, k);
-        rx = THREE.MathUtils.lerp(0.14, -0.16, k);
-        twistBias = THREE.MathUtils.lerp(0.15, 0.88, k);
-        fanSpacing = THREE.MathUtils.lerp(6.9, 7.6, k);
-      } else {
-        const k = THREE.MathUtils.smoothstep((p - 0.5) / 0.5, 0, 1);
-        gx = THREE.MathUtils.lerp(-0.45, isMobile ? 0.45 : 1.75, k);
-        gy = THREE.MathUtils.lerp(isMobile ? -3.05 : -2.72, isMobile ? 3.25 : 3.22, k);
-        rz = THREE.MathUtils.lerp(0.16, 0.4, k);
-        ry = THREE.MathUtils.lerp(0.18, -0.22, k);
-        rx = THREE.MathUtils.lerp(-0.16, 0.22, k);
-        twistBias = THREE.MathUtils.lerp(0.88, -0.35, k);
-        fanSpacing = THREE.MathUtils.lerp(7.6, 7.2, k);
+      let a = kfs[0];
+      let b = kfs[kfs.length - 1];
+      for (let i = 0; i < kfs.length - 1; i++) {
+        if (clampedP >= kfs[i].p && clampedP <= kfs[i + 1].p) {
+          a = kfs[i];
+          b = kfs[i + 1];
+          break;
+        }
       }
+      const span = Math.max(0.0001, b.p - a.p);
+      const k = THREE.MathUtils.smoothstep((clampedP - a.p) / span, 0, 1);
 
+      const gx = THREE.MathUtils.lerp(a.gx, b.gx, k);
+      const gy = THREE.MathUtils.lerp(a.gy, b.gy, k);
+      const rx = THREE.MathUtils.lerp(a.rx, b.rx, k);
+      const ry = THREE.MathUtils.lerp(a.ry, b.ry, k);
+      const rz = THREE.MathUtils.lerp(a.rz, b.rz, k);
+      const twistBias = THREE.MathUtils.lerp(a.twistBias, b.twistBias, k);
+      const waveAmpY = THREE.MathUtils.lerp(a.waveAmpY, b.waveAmpY, k);
+      const waveAmpZ = THREE.MathUtils.lerp(a.waveAmpZ, b.waveAmpZ, k);
+
+      // Fast scroll positioning + very gentle breathing float when stopped
       ribbonGroup.position.set(
-        gx + px * 0.28,
-        gy + py * 0.16 + Math.sin(t * 0.6) * 0.08,
+        gx,
+        gy + Math.sin(t * 1.45) * 0.16 + Math.sin(ambient * 0.65) * 0.08,
         0
       );
       ribbonGroup.rotation.set(
-        rx + py * 0.08,
-        ry + px * 0.12,
-        rz
+        rx + Math.sin(t * 1.1) * 0.05 + Math.sin(ambient * 0.45) * 0.018,
+        ry + Math.cos(t * 0.95) * 0.06 + Math.cos(ambient * 0.42) * 0.02,
+        rz + Math.sin(t * 0.72) * 0.045
       );
       ribbonGroup.scale.setScalar(baseScale);
 
+      const eps = 0.015;
       for (let i = 0; i < slabCount; i++) {
         const u = i / (slabCount - 1);
         const centered = (u - 0.5) * 2;
+        const [sx, sy, sz] = sampleSnakeSpine(centered, t, fanSpacing, waveAmpY, waveAmpZ);
+        const [nx, ny, nz] = sampleSnakeSpine(centered + eps, t, fanSpacing, waveAmpY, waveAmpZ);
+
+        // Align every glass vertebra with the live tangent of the scroll-driven curve
+        const dx = nx - sx;
+        const dy = ny - sy;
+        const dz = nz - sz;
+        const slopeZ = Math.atan2(dy, dx);
+        const slopeY = -Math.atan2(dz, dx);
+
+        // Subtle living hover in place without swinging away while idle
+        const idleFloatY = Math.sin(centered * 1.6 + ambient * 0.72) * 0.055;
+        const idleTiltZ = Math.sin(ambient * 0.55 + u * 3.8) * 0.045;
+        const idleTiltX = Math.sin(ambient * 0.48 + u * 3.1) * 0.035;
+
         const mesh = slabs[i];
-        mesh.position.x = centered * fanSpacing;
-        mesh.position.y = Math.sin(centered * 1.15 + t * 0.35) * 0.22;
-        mesh.rotation.x = 0.18 + Math.sin(t * 0.45 + u * 3.1) * 0.06;
-        mesh.rotation.y = 0.42 + centered * 0.22 + twistBias * 0.15;
-        mesh.rotation.z = centered * 1.18 + 0.35 + twistBias + Math.sin(t * 0.4 + u * 4.0) * 0.05;
-        materials[i].uniforms.uTime.value = t;
+        mesh.position.set(sx, sy + idleFloatY, sz);
+        // Fast helical roll wave driven purely by scroll progress + calm micro-breath
+        const helixRoll = centered * 3.15 - t * 2.55 + twistBias;
+        mesh.rotation.set(
+          helixRoll * 0.42 + Math.sin(t * 2.1 + u * 6.0) * 0.18 + idleTiltX,
+          0.38 + slopeY * 0.95 + Math.cos(helixRoll) * 0.28,
+          slopeZ * 0.85 + helixRoll * 0.55 + idleTiltZ
+        );
+        materials[i].uniforms.uTime.value = t + ambient * 0.065;
       }
-    };
 
-    const onScroll = () => {
-      targetP = getTargetScroll();
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (prefersReduced) return;
-      targetPtrX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.8;
-      targetPtrY = -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.6;
-    };
-
-    const onResize = () => {
-      if (!container) return;
-      width = Math.max(1, container.clientWidth);
-      height = Math.max(1, container.clientHeight);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-      applyPose(curP, elapsed, curPtrX, curPtrY);
-      renderer.render(scene, camera);
+      // Back-to-front ordering prevents translucent slab flicker across fast coils
+      ribbonGroup.updateMatrixWorld(true);
+      for (let i = 0; i < slabCount; i++) {
+        slabs[i].getWorldPosition(tmpWorldPos);
+        slabDepths[i] = tmpWorldPos.z;
+        sortedIndices[i] = i;
+      }
+      sortedIndices.sort((i1, i2) => slabDepths[i1] - slabDepths[i2]);
+      for (let order = 0; order < slabCount; order++) {
+        slabs[sortedIndices[order]].renderOrder = order;
+      }
     };
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       if (!gl || !gl.fenceSync) {
-        frameId = window.setTimeout(cb, 120);
+        frameId = window.setTimeout(cb, 100);
         return;
       }
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -330,7 +380,7 @@ export function IridescentRibbonCanvas() {
           frameId = window.setTimeout(poll, 8);
         } else {
           if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 70);
+          frameId = window.setTimeout(cb, 80);
         }
       };
       frameId = window.setTimeout(poll, 8);
@@ -341,26 +391,44 @@ export function IridescentRibbonCanvas() {
       const now = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (now - lastMs) / 1000));
       lastMs = now;
-      elapsed += prefersReduced ? 0 : dt;
+      if (!prefersReduced) idleTime += dt;
 
-      // In reduced motion / direct jump, snap promptly to target scroll position
-      const lambda = isSoftwareGl || prefersReduced ? 18 : 6.2;
-      curP = THREE.MathUtils.damp(curP, targetP, lambda, dt);
-      curPtrX = THREE.MathUtils.damp(curPtrX, targetPtrX, 3.5, dt);
-      curPtrY = THREE.MathUtils.damp(curPtrY, targetPtrY, 3.5, dt);
+      const delta = Math.abs(targetP - curP);
+      if (prefersReduced || isSoftwareGl || delta < 0.00025) {
+        curP = targetP;
+      } else {
+        // Fast snappy scroll-follow damping so the snake whips dynamically as you crawl/scroll
+        curP = THREE.MathUtils.damp(curP, targetP, 11.5, dt);
+      }
 
-      applyPose(curP, elapsed, curPtrX, curPtrY);
+      applyPose(curP, idleTime);
       renderer.render(scene, camera);
 
       if (isSoftwareGl) afterDraw(tick);
       else frameId = window.requestAnimationFrame(tick);
     };
 
+    const onScroll = () => {
+      targetP = getTargetScroll();
+    };
+
+    const onResize = () => {
+      if (!container) return;
+      width = Math.max(1, container.clientWidth);
+      height = Math.max(1, container.clientHeight);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+      targetP = getTargetScroll();
+      curP = targetP;
+      applyPose(curP, idleTime);
+      renderer.render(scene, camera);
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
-    applyPose(curP, 0, 0, 0);
+    applyPose(curP, idleTime);
     renderer.render(scene, camera);
 
     if (isSoftwareGl) afterDraw(tick);
@@ -371,7 +439,6 @@ export function IridescentRibbonCanvas() {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       slabGeo.dispose();
       edgeGeo.dispose();
@@ -389,7 +456,7 @@ export function IridescentRibbonCanvas() {
       ref={mountRef}
       data-testid="iridescent-ribbon-canvas"
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.54]"
     />
   );
 }
