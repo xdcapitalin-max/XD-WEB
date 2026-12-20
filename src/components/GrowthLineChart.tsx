@@ -7,8 +7,8 @@ interface GrowthLineChartProps {
 }
 
 const CHART_W = 820;
-const CHART_H = 340;
-const PAD = { top: 28, right: 28, bottom: 44, left: 78 };
+const CHART_H = 310;
+const PAD = { top: 24, right: 24, bottom: 38, left: 74 };
 
 export function GrowthLineChart({ initialInvestment, years }: GrowthLineChartProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -69,44 +69,42 @@ export function GrowthLineChart({ initialInvestment, years }: GrowthLineChartPro
 
   return (
     <div className="relative w-full" data-testid="growth-line-chart">
-      {/* Legend */}
-      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#A69EAB]">
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-[#9EB2D4]">
         <span className="inline-flex items-center gap-2">
-          <span className="h-0.5 w-5 rounded-full bg-gradient-to-r from-[#C88A7E] to-[#A6AAC6]" />
-          Estimated Portfolio Value
+          <span className="h-0.5 w-5 rounded-full bg-gradient-to-r from-[#2D72FF] to-[#8BE3FF]" />
+          Projected Value
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="h-0 w-5 border-t border-dashed border-[#A69EAB]" />
-          Total Contributed Capital
+          <span className="h-0 w-5 border-t border-dashed border-[#8EA7D1]" />
+          Contributed Capital
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="h-0 w-5 border-t border-dotted border-[#A6AAC6]/75" />
+          <span className="h-0 w-5 border-t border-dotted border-[#5CCBFF]/70" />
           Initial Capital
         </span>
       </div>
 
-      {/* Responsive SVG Canvas */}
-      <div className="relative w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0B080D] p-2 sm:p-4">
+      <div className="relative w-full overflow-hidden rounded-xl border border-[#5B9BFF]/18 bg-[#030718]/90 p-2 sm:p-3">
         <svg
           viewBox={`0 0 ${CHART_W} ${CHART_H}`}
           className="h-auto w-full select-none"
           role="img"
-          aria-label="Interactive investment growth line chart comparing initial capital, total contributions, and estimated portfolio value over time"
+          aria-label="Interactive investment growth line chart comparing initial capital, contributed capital, and projected value"
           onMouseLeave={() => setHoveredIdx(null)}
         >
           <defs>
-            <linearGradient id="xdGrowthStroke" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#C88A7E" />
-              <stop offset="100%" stopColor="#A6AAC6" />
+            <linearGradient id="xdSapphireStroke" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#2D72FF" />
+              <stop offset="65%" stopColor="#58C4FF" />
+              <stop offset="100%" stopColor="#BDF0FF" />
             </linearGradient>
-            <linearGradient id="xdGrowthArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#C88A7E" stopOpacity="0.34" />
-              <stop offset="65%" stopColor="#8F6E86" stopOpacity="0.1" />
-              <stop offset="100%" stopColor="#050406" stopOpacity="0" />
+            <linearGradient id="xdSapphireArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2970FF" stopOpacity="0.38" />
+              <stop offset="65%" stopColor="#1438C8" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#030614" stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          {/* Horizontal grid lines + Y axis labels */}
           {yTicks.map((tick) => (
             <g key={tick.val}>
               <line
@@ -114,68 +112,62 @@ export function GrowthLineChart({ initialInvestment, years }: GrowthLineChartPro
                 y1={tick.y}
                 x2={CHART_W - PAD.right}
                 y2={tick.y}
-                stroke="rgba(235,226,236,0.06)"
+                stroke="rgba(130,174,255,0.09)"
               />
               <text
-                x={PAD.left - 12}
+                x={PAD.left - 10}
                 y={tick.y + 4}
                 textAnchor="end"
-                className="fill-[#7B7382] text-[11px] font-mono"
+                className="fill-[#758BB3] font-mono text-[11px]"
               >
                 {formatINRCompact(tick.val)}
               </text>
             </g>
           ))}
 
-          {/* Initial Capital baseline */}
           <line
             x1={PAD.left}
             y1={initialY}
             x2={CHART_W - PAD.right}
             y2={initialY}
-            stroke="rgba(166,170,198,0.45)"
+            stroke="rgba(92,203,255,0.42)"
             strokeWidth="1.25"
             strokeDasharray="3 5"
           />
 
-          {/* Portfolio Value Area & Line */}
-          <path d={portfolioArea} fill="url(#xdGrowthArea)" className="transition-all duration-300" />
+          <path d={portfolioArea} fill="url(#xdSapphireArea)" />
           <path
             d={contributedPath}
             fill="none"
-            stroke="#A69EAB"
-            strokeWidth="1.75"
+            stroke="#8EA7D1"
+            strokeWidth="1.6"
             strokeDasharray="5 5"
             strokeLinecap="round"
-            className="transition-all duration-300"
           />
           <path
             d={portfolioPath}
             fill="none"
-            stroke="url(#xdGrowthStroke)"
-            strokeWidth="3"
+            stroke="url(#xdSapphireStroke)"
+            strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="transition-all duration-300"
           />
 
-          {/* X-axis Year Labels */}
           {points.map((p, i) => {
             if (i !== 0 && i !== points.length - 1 && i % xStep !== 0) return null;
             return (
               <text
                 key={p.year}
                 x={toX(i)}
-                y={CHART_H - 14}
+                y={CHART_H - 12}
                 textAnchor="middle"
-                className="fill-[#7B7382] text-[11px] font-mono"
+                className="fill-[#758BB3] font-mono text-[11px]"
               >
                 {p.year === 0 ? 'Start' : `Y${p.year}`}
               </text>
             );
           })}
 
-          {/* Hover vertical guideline + active nodes */}
           {activePoint && activeIdx !== null && (
             <g>
               <line
@@ -183,29 +175,28 @@ export function GrowthLineChart({ initialInvestment, years }: GrowthLineChartPro
                 y1={PAD.top}
                 x2={activeX}
                 y2={PAD.top + innerH}
-                stroke="rgba(200,138,126,0.4)"
+                stroke="rgba(92,203,255,0.45)"
                 strokeDasharray="3 3"
               />
               <circle
                 cx={activeX}
                 cy={toY(activePoint.contributed)}
                 r="4"
-                fill="#A69EAB"
-                stroke="#050406"
+                fill="#8EA7D1"
+                stroke="#030614"
                 strokeWidth="2"
               />
               <circle
                 cx={activeX}
                 cy={toY(activePoint.portfolio)}
                 r="6"
-                fill="#C88A7E"
-                stroke="#F7F4F6"
+                fill="#5CCBFF"
+                stroke="#FFFFFF"
                 strokeWidth="2"
               />
             </g>
           )}
 
-          {/* Invisible wide hit-columns for effortless hover / tap inspection */}
           {points.map((p, i) => {
             const colW = points.length <= 1 ? innerW : innerW / (points.length - 1);
             return (
@@ -224,39 +215,38 @@ export function GrowthLineChart({ initialInvestment, years }: GrowthLineChartPro
           })}
         </svg>
 
-        {/* Accessible dynamic tooltip readout */}
         {activePoint ? (
           <div
-            className={`pointer-events-none absolute top-4 z-10 min-w-[205px] rounded-xl border border-[#C88A7E]/40 bg-[#140F17]/95 p-3.5 shadow-2xl backdrop-blur-md ${
-              activeX > CHART_W * 0.56 ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
+            className={`pointer-events-none absolute top-3 z-10 min-w-[196px] rounded-lg border border-[#5CCBFF]/40 bg-[#050B24]/95 p-3 shadow-2xl ${
+              activeX > CHART_W * 0.56 ? 'left-3 sm:left-4' : 'right-3 sm:right-4'
             }`}
           >
-            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#C88A7E]">
+            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7AD6FF]">
               {activePoint.year === 0 ? 'Initial Investment' : `Year ${activePoint.year}`}
             </div>
-            <div className="mt-2 space-y-1 text-xs">
+            <div className="mt-1.5 space-y-1 text-xs">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#A69EAB]">Estimated Value</span>
-                <span className="font-mono font-semibold text-[#F7F4F6] tabular-nums">
+                <span className="text-[#98ABC9]">Projected</span>
+                <span className="font-mono font-semibold text-white tabular-nums">
                   {formatINR(activePoint.portfolio)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#A69EAB]">Contributed</span>
-                <span className="font-mono text-[#DDD6DF] tabular-nums">
+                <span className="text-[#98ABC9]">Contributed</span>
+                <span className="font-mono text-[#D6E4FF] tabular-nums">
                   {formatINR(activePoint.contributed)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-4 border-t border-white/[0.08] pt-1">
-                <span className="text-[#A69EAB]">Est. Growth</span>
-                <span className="font-mono text-[#E2AEA1] tabular-nums">
+              <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-1">
+                <span className="text-[#98ABC9]">Est. Growth</span>
+                <span className="font-mono text-[#7AD6FF] tabular-nums">
                   {formatINR(activePoint.portfolio - activePoint.contributed)}
                 </span>
               </div>
             </div>
           </div>
         ) : (
-          <div className="mt-1 px-2 text-right text-[11px] text-[#7B7382]">
+          <div className="mt-1 px-2 text-right text-[11px] text-[#758BB3]">
             Hover or tap any year to inspect exact values.
           </div>
         )}

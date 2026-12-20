@@ -1,46 +1,75 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
-import { CalculatorPage } from './pages/CalculatorPage';
-import { ContactPage } from './pages/ContactPage';
-import { HomePage } from './pages/HomePage';
-import { WhatWeDoPage } from './pages/WhatWeDoPage';
+import { ScrollRobotCompanion } from './components/tda/ScrollRobotCompanion';
+import { SinglePageExperience } from './pages/SinglePageExperience';
 import { getHashForPage, resolvePageFromHash, type PageId } from './utils/navigation';
 
+const SECTION_ORDER: PageId[] = ['home', 'what-we-do', 'calculator', 'contact'];
+
 export function App() {
-  const [activePage, setActivePage] = useState<PageId>(() =>
+  const [activeSection, setActiveSection] = useState<PageId>(() =>
     typeof window !== 'undefined' ? resolvePageFromHash(window.location.hash) : 'home'
   );
 
-  useEffect(() => {
-    const onHashChange = () => {
-      setActivePage(resolvePageFromHash(window.location.hash));
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  const handleNavigate = useCallback((page: PageId) => {
-    setActivePage(page);
+  const scrollToSection = useCallback((page: PageId, behavior: ScrollBehavior = 'smooth') => {
+    setActiveSection(page);
     const nextHash = getHashForPage(page);
     if (window.location.hash !== nextHash) {
-      window.history.pushState(null, '', nextHash);
+      window.history.replaceState(null, '', nextHash);
     }
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    const target = document.getElementById(page);
+    if (target) {
+      target.scrollIntoView({ behavior, block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior });
+    }
+  }, []);
+
+  // Scroll to initial hash once on mount
+  useEffect(() => {
+    const initial = resolvePageFromHash(window.location.hash);
+    if (initial !== 'home') {
+      const id = window.setTimeout(() => scrollToSection(initial, 'auto'), 80);
+      return () => window.clearTimeout(id);
+    }
+  }, [scrollToSection]);
+
+  // Track active section while scrolling down the continuous single page
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          const id = visible[0].target.id as PageId;
+          if (SECTION_ORDER.includes(id)) {
+            setActiveSection(id);
+          }
+        }
+      },
+      { rootMargin: '-25% 0px -45% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+
+    SECTION_ORDER.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#050406] text-[#F7F4F6]">
-      <Navbar activePage={activePage} onNavigate={handleNavigate} />
+    <div className="relative min-h-screen overflow-x-clip bg-black text-white">
+      <Navbar activePage={activeSection} onNavigate={(page) => scrollToSection(page)} />
 
       <main>
-        {activePage === 'home' && <HomePage onNavigate={handleNavigate} />}
-        {activePage === 'what-we-do' && <WhatWeDoPage onNavigate={handleNavigate} />}
-        {activePage === 'calculator' && <CalculatorPage />}
-        {activePage === 'contact' && <ContactPage onNavigate={handleNavigate} />}
+        <SinglePageExperience onNavigate={(page) => scrollToSection(page)} />
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      <Footer onNavigate={(page) => scrollToSection(page)} />
+      <ScrollRobotCompanion />
     </div>
   );
 }

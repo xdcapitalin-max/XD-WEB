@@ -4,23 +4,26 @@
   :root {
     --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     --ease-xd: cubic-bezier(0.16, 1, 0.3, 1);
 
-    /* Rose-Copper, Plum-Mauve, Hazy Periwinkle & Obsidian Palette */
-    --xd-void: #050406;
-    --xd-charcoal: #120d12;
-    --xd-rose: #c88a7e;
-    --xd-mauve: #8f6e86;
-    --xd-mist: #a6aac6;
-    --xd-warm-white: #f7f4f6;
+    /* Pure Black Canvas with Royal Sapphire & Cyan-Ice Colored Elements */
+    --xd-void: #000000;
+    --xd-navy: #060b24;
+    --xd-cobalt: #1438c8;
+    --xd-sapphire: #225bff;
+    --xd-cyan: #5ccbff;
+    --xd-ice: #b5eaff;
+    --xd-text: #f4f7ff;
+    --xd-muted: #98abc9;
   }
 
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #050406;
-    color: #f7f4f6;
+    background-color: #000000;
+    color: #f4f7ff;
     overflow-x: clip;
   }
 
@@ -37,117 +40,85 @@
   }
 }
 
-/* Signature Atmospheric Hero Backdrop (dusty rose-copper, plum-mauve & hazy lavender mist) */
-.xd-aura-hero {
-  background:
-    radial-gradient(ellipse 90% 62% at 50% 0%, rgba(166, 170, 198, 0.42) 0%, rgba(143, 110, 134, 0.24) 45%, transparent 78%),
-    radial-gradient(ellipse 76% 52% at 18% 66%, rgba(181, 116, 114, 0.44) 0%, rgba(62, 34, 42, 0.28) 46%, transparent 76%),
-    radial-gradient(ellipse 78% 54% at 86% 68%, rgba(200, 138, 126, 0.38) 0%, rgba(92, 66, 94, 0.22) 48%, transparent 76%),
-    #050406;
-}
-
-/* Ambient Closing Frame echoed in sculpted rose-copper, plum-mauve & lavender haze */
-.xd-aura-closing {
-  background:
-    radial-gradient(ellipse 74% 64% at 50% 52%, #070508 0%, #09060b 48%, rgba(24, 15, 22, 0.46) 74%, transparent 100%),
-    radial-gradient(circle at 12% 16%, rgba(166, 170, 198, 0.72) 0%, rgba(143, 110, 134, 0.38) 40%, transparent 74%),
-    radial-gradient(circle at 88% 18%, rgba(226, 208, 214, 0.62) 0%, rgba(181, 116, 114, 0.38) 42%, transparent 74%),
-    radial-gradient(circle at 14% 88%, rgba(181, 116, 114, 0.76) 0%, rgba(102, 58, 68, 0.42) 42%, transparent 74%),
-    radial-gradient(circle at 86% 86%, rgba(200, 138, 126, 0.78) 0%, rgba(124, 86, 108, 0.42) 42%, transparent 76%),
-    linear-gradient(135deg, #5d4f6b 0%, #9b6b6e 48%, #3c2732 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-/* Soft Rose-Copper & Lavender Atmospheric Wings behind Pinned Centerpiece (pure gradient, zero blur filter lag) */
-.xd-portal-wing {
-  background: radial-gradient(
-    ellipse 50% 50% at 50% 50%,
-    rgba(200, 138, 126, 0.56) 0%,
-    rgba(143, 110, 134, 0.30) 36%,
-    rgba(143, 110, 134, 0.08) 62%,
-    rgba(5, 4, 6, 0) 78%
-  );
-}
-
-/* Crisp Luminous Pearl Display Sheen */
-.xd-display-sheen {
-  background: linear-gradient(180deg, #ffffff 0%, #f4eff3 62%, #beb5c4 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Subtle velvet-plum obsidian card surface (single-elevation depth) */
-.xd-bento-card {
+/* Signature frosted royal-blue glass card matching video frames 00:03–00:05 & 00:24–00:26 */
+.xd-glass-card {
   background: linear-gradient(
-    170deg,
-    rgba(22, 17, 23, 0.92) 0%,
-    rgba(11, 9, 13, 0.97) 100%
+    180deg,
+    rgba(28, 52, 128, 0.24) 0%,
+    rgba(8, 16, 48, 0.62) 45%,
+    rgba(4, 9, 28, 0.86) 100%
   );
-  border: 1px solid rgba(235, 226, 236, 0.09);
-  transition: border-color 180ms var(--ease-xd), transform 220ms var(--ease-xd);
+  border: 1px solid rgba(130, 174, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(190, 224, 255, 0.16), 0 24px 60px rgba(0, 4, 22, 0.55);
+  transition: border-color 220ms var(--ease-xd), transform 260ms var(--ease-xd),
+    box-shadow 260ms var(--ease-xd);
 }
 
-.xd-bento-card:hover {
-  border-color: rgba(200, 138, 126, 0.32);
+.xd-glass-card:hover {
+  border-color: rgba(110, 194, 255, 0.45);
 }
 
-/* Luminous pure-white pill CTA (matches glowing Get Started pill in reference image) */
-.xd-pill-cta {
+/* Elevated center glowing glass card */
+.xd-glass-card-focus {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 8%, rgba(92, 198, 255, 0.38) 0%, rgba(28, 72, 220, 0.28) 42%, transparent 78%),
+    linear-gradient(180deg, rgba(22, 54, 152, 0.68) 0%, rgba(9, 20, 62, 0.88) 100%);
+  border: 1px solid rgba(162, 222, 255, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 244, 255, 0.4),
+    0 24px 60px rgba(0, 0, 0, 0.85);
+}
+
+/* Primary luminous white pill CTA (matches Contact Us pill in sphere) */
+.xd-pill-white {
   background: #ffffff;
-  color: #09070b;
-  box-shadow: 0 0 28px rgba(244, 235, 240, 0.22);
+  color: #050a21;
+  box-shadow: 0 0 28px rgba(120, 190, 255, 0.35);
   transition: transform 180ms var(--ease-xd), box-shadow 180ms ease, background-color 180ms ease;
 }
 
-.xd-pill-cta:hover {
-  background: #f7f3f5;
-  box-shadow: 0 0 36px rgba(244, 235, 240, 0.34);
+.xd-pill-white:hover {
+  background: #eef6ff;
+  box-shadow: 0 0 38px rgba(120, 200, 255, 0.55);
   transform: translateY(-1px);
 }
 
-.xd-pill-cta:active {
+.xd-pill-white:active {
   transform: scale(0.98);
 }
 
-/* Sculpted Rose-Copper to Mauve secondary CTA */
-.xd-amber-cta {
-  background: linear-gradient(135deg, #d79c8e 0%, #a5778c 100%);
-  color: #09070b;
-  transition: transform 180ms var(--ease-xd), filter 180ms ease;
+/* Primary electric sapphire blue pill CTA (matches header Sign up / action pill) */
+.xd-pill-blue {
+  background: linear-gradient(135deg, #2d72ff 0%, #1644d8 100%);
+  color: #ffffff;
+  border: 1px solid rgba(152, 212, 255, 0.42);
+  box-shadow: 0 0 22px rgba(34, 91, 255, 0.4);
+  transition: transform 180ms var(--ease-xd), filter 180ms ease, box-shadow 180ms ease;
 }
 
-.xd-amber-cta:hover {
-  filter: brightness(1.08);
+.xd-pill-blue:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 0 32px rgba(68, 156, 255, 0.55);
   transform: translateY(-1px);
 }
 
-.xd-amber-cta:active {
+.xd-pill-blue:active {
   transform: scale(0.98);
 }
 
-/* Custom subtle film grain veil — desktop only to avoid heavy mobile rasterization */
-.xd-grain-overlay {
-  display: none;
+/* Clean headline typography floating sharply over pure black */
+.xd-headline-glow {
+  text-shadow: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .xd-grain-overlay {
-    display: block;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
-    background-size: 4px 4px;
-    opacity: 0.2;
-  }
-}
-
-/* Custom Sleek Range Slider for Investment Growth Calculator */
+/* Custom sleek blue range slider for embedded Calculator Terminal */
 input[type='range'].xd-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 4px;
   border-radius: 999px;
-  background: rgba(235, 226, 236, 0.16);
+  background: rgba(140, 178, 255, 0.2);
   outline: none;
   cursor: pointer;
 }
@@ -155,54 +126,98 @@ input[type='range'].xd-slider {
 input[type='range'].xd-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
   background: #ffffff;
-  border: 2px solid #c88a7e;
-  box-shadow: 0 0 14px rgba(200, 138, 126, 0.6);
+  border: 2px solid #2d72ff;
+  box-shadow: 0 0 14px rgba(84, 194, 255, 0.78);
   cursor: pointer;
   transition: transform 140ms var(--ease-xd);
 }
 
 input[type='range'].xd-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.14);
+  transform: scale(1.16);
 }
 
 input[type='range'].xd-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
   background: #ffffff;
-  border: 2px solid #c88a7e;
-  box-shadow: 0 0 14px rgba(200, 138, 126, 0.6);
+  border: 2px solid #2d72ff;
+  box-shadow: 0 0 14px rgba(84, 194, 255, 0.78);
   cursor: pointer;
 }
 
-/* Smooth page switch transition */
-@keyframes xdPageEnter {
+/* Pure black hero background — only the cubes, logo, text & robot carry color */
+.xd-hero-sapphire {
+  background: #000000;
+}
+
+/* Terminal shell on pure black (no sky reflection behind container) */
+.xd-terminal-shell {
+  background: linear-gradient(180deg, rgba(8, 16, 46, 0.96) 0%, rgba(4, 8, 24, 0.98) 100%);
+  border: 1px solid rgba(126, 178, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(190, 226, 255, 0.22),
+    0 24px 64px rgba(0, 0, 0, 0.9);
+}
+
+/* Cute subtle robot wave animation at hero & contact */
+@keyframes xdRoboWave {
+  0%,
+  100% {
+    transform: rotate(-72deg);
+  }
+  50% {
+    transform: rotate(-108deg);
+  }
+}
+
+.xd-robo-wave {
+  animation: xdRoboWave 1.15s ease-in-out infinite;
+}
+
+@keyframes xdRoboLandRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+.xd-robo-ripple {
+  animation: xdRoboLandRipple 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes xdRoboBubbleIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate(-50%, 6px) scale(0.86);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate(-50%, 0px) scale(1);
   }
 }
 
-.xd-page-enter {
-  animation: xdPageEnter 380ms var(--ease-xd) both;
+.xd-robo-bubble {
+  animation: xdRoboBubbleIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Ambient sweeping light arcs CSS animation (subtle, lightweight) */
 @media (prefers-reduced-motion: reduce) {
-  .xd-page-enter {
-    animation: none !important;
+  html {
+    scroll-behavior: auto !important;
   }
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
   }
 }

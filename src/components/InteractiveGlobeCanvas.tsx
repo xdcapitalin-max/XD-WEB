@@ -103,7 +103,6 @@ export function InteractiveGlobeCanvas({
     let cx = size / 2;
     let cy = size / 2;
     let R = size * 0.4;
-    let outerGlow: CanvasGradient | null = null;
     let sphereGrad: CanvasGradient | null = null;
 
     const hubVecs = new Map<string, [number, number, number]>();
@@ -128,43 +127,32 @@ export function InteractiveGlobeCanvas({
     }
 
     const rebuildGradients = () => {
-      outerGlow = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.24);
-      outerGlow.addColorStop(0, 'rgba(166, 170, 198, 0.14)');
-      outerGlow.addColorStop(0.55, 'rgba(200, 138, 126, 0.10)');
-      outerGlow.addColorStop(1, 'rgba(5, 4, 6, 0)');
-
       sphereGrad = ctx.createRadialGradient(
         cx - R * 0.3,
         cy - R * 0.3,
-        R * 0.1,
+        R * 0.08,
         cx,
         cy,
         R
       );
-      sphereGrad.addColorStop(0, 'rgba(42, 30, 38, 0.94)');
-      sphereGrad.addColorStop(0.68, 'rgba(16, 12, 18, 0.96)');
-      sphereGrad.addColorStop(1, 'rgba(7, 5, 9, 0.98)');
+      sphereGrad.addColorStop(0, 'rgba(18, 46, 128, 0.92)');
+      sphereGrad.addColorStop(0.6, 'rgba(6, 14, 44, 0.96)');
+      sphereGrad.addColorStop(1, 'rgba(2, 4, 14, 0.98)');
     };
 
     const drawFrame = () => {
-      if (!outerGlow || !sphereGrad) rebuildGradients();
+      if (!sphereGrad) rebuildGradients();
       ctx.clearRect(0, 0, size, size);
 
-      // Soft ambient outer atmospheric glow
-      ctx.fillStyle = outerGlow!;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Obsidian sphere core
+      // Deep sapphire globe core sitting sharply on pure black (no outer sky fog)
       ctx.fillStyle = sphereGrad!;
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hairline rim ring
-      ctx.strokeStyle = 'rgba(166, 170, 198, 0.32)';
-      ctx.lineWidth = 1;
+      // Crisp cyan-blue rim ring
+      ctx.strokeStyle = 'rgba(116, 198, 255, 0.45)';
+      ctx.lineWidth = 1.15;
       ctx.stroke();
 
       // Latitude parallels
@@ -187,14 +175,14 @@ export function InteractiveGlobeCanvas({
           }
         }
         ctx.strokeStyle = ring.isEquator
-          ? 'rgba(200, 138, 126, 0.28)'
-          : 'rgba(220, 214, 228, 0.07)';
-        ctx.lineWidth = ring.isEquator ? 1 : 0.7;
+          ? 'rgba(92, 203, 255, 0.38)'
+          : 'rgba(140, 202, 255, 0.14)';
+        ctx.lineWidth = ring.isEquator ? 1.05 : 0.7;
         ctx.stroke();
       }
 
       // Longitude meridians
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.strokeStyle = 'rgba(130, 190, 255, 0.12)';
       ctx.lineWidth = 0.7;
       for (const pts of lonRings) {
         ctx.beginPath();
@@ -254,9 +242,9 @@ export function InteractiveGlobeCanvas({
           }
         }
         ctx.strokeStyle = isHot
-          ? 'rgba(200, 138, 126, 0.92)'
-          : 'rgba(166, 170, 198, 0.34)';
-        ctx.lineWidth = isHot ? 1.8 : 0.9;
+          ? 'rgba(140, 222, 255, 0.95)'
+          : 'rgba(56, 128, 255, 0.38)';
+        ctx.lineWidth = isHot ? 1.9 : 0.95;
         ctx.stroke();
 
         // Subtle traveling light pulse along active arcs
@@ -273,7 +261,7 @@ export function InteractiveGlobeCanvas({
             rotX
           );
           if (z > 0) {
-            ctx.fillStyle = '#F7E7E3';
+            ctx.fillStyle = '#FFFFFF';
             ctx.beginPath();
             ctx.arc(cx + x * R, cy - y * R, 2.8, 0, Math.PI * 2);
             ctx.fill();
@@ -292,19 +280,19 @@ export function InteractiveGlobeCanvas({
         const isActive = hub.id === curHub;
 
         if (isActive) {
-          ctx.fillStyle = 'rgba(200, 138, 126, 0.30)';
+          ctx.fillStyle = 'rgba(92, 203, 255, 0.34)';
           ctx.beginPath();
           ctx.arc(px, py, 10, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.fillStyle = isActive ? '#E2AEA1' : '#A6AAC6';
+        ctx.fillStyle = isActive ? '#FFFFFF' : '#7AD6FF';
         ctx.beginPath();
-        ctx.arc(px, py, isActive ? 4 : 2.8, 0, Math.PI * 2);
+        ctx.arc(px, py, isActive ? 4.2 : 2.9, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.font = `${isActive ? 600 : 500} 11px "DM Sans", sans-serif`;
-        ctx.fillStyle = isActive ? '#F7F4F6' : 'rgba(218, 212, 224, 0.72)';
+        ctx.fillStyle = isActive ? '#FFFFFF' : 'rgba(208, 228, 255, 0.82)';
         ctx.fillText(hub.city, px + 8, py + 4);
       });
     };
@@ -376,19 +364,47 @@ export function InteractiveGlobeCanvas({
       }
     };
 
+    let downX = 0;
+    let moved = false;
     const onPointerDown = (e: PointerEvent) => {
       dragging = true;
+      moved = false;
+      downX = e.clientX;
       lastPointerX = e.clientX;
       targetRotY = null;
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!dragging) return;
       const dx = e.clientX - lastPointerX;
+      if (Math.abs(e.clientX - downX) > 4) moved = true;
       lastPointerX = e.clientX;
       rotY += dx * 0.008;
       if (prefersReduced || !isVisible) drawFrame();
     };
-    const onPointerUp = () => {
+    const onPointerUp = (e: PointerEvent) => {
+      if (dragging && !moved) {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+        let closestId: string | null = null;
+        let closestDist = 24;
+        GLOBAL_HUBS.forEach((hub) => {
+          const v = hubVecs.get(hub.id);
+          if (!v) return;
+          const [x, y, z] = rotatePoint(v, rotY, rotX);
+          if (z < 0.05) return;
+          const px = cx + x * R;
+          const py = cy - y * R;
+          const d = Math.hypot(clickX - px, clickY - py);
+          if (d < closestDist) {
+            closestDist = d;
+            closestId = hub.id;
+          }
+        });
+        if (closestId) {
+          onSelectHub(closestId);
+        }
+      }
       dragging = false;
     };
 
@@ -437,14 +453,15 @@ export function InteractiveGlobeCanvas({
         <canvas
           ref={canvasRef}
           data-testid="global-markets-globe"
+          data-robo-perch="global-globe"
           role="img"
           aria-label="Interactive rotating globe connecting global financial centres including Mumbai, London, New York, Singapore, Tokyo, Zurich, and Dubai"
           className="cursor-grab active:cursor-grabbing touch-none"
         />
       </div>
 
-      {/* Subtle hub focus selector */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+      {/* City focus selector pills in matching sapphire/cyan styling */}
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
         {GLOBAL_HUBS.map((hub) => {
           const active = hub.id === activeHubId;
           return (
@@ -452,10 +469,10 @@ export function InteractiveGlobeCanvas({
               key={hub.id}
               type="button"
               onClick={() => onSelectHub(hub.id)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 active
-                  ? 'border border-[#C88A7E]/75 bg-[#C88A7E]/18 text-[#F7F4F6]'
-                  : 'border border-white/[0.08] bg-white/[0.02] text-[#A69EAB] hover:border-white/20 hover:text-[#F7F4F6]'
+                  ? 'border border-[#7AD6FF]/75 bg-[#225BFF]/32 text-white'
+                  : 'border border-white/14 bg-black/70 text-[#9FB8E2] hover:border-[#5CCBFF]/50 hover:text-white'
               }`}
             >
               {hub.city}
