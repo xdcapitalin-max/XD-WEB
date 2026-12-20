@@ -1,203 +1,114 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
-    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-serif: 'Instrument Serif', Georgia, serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    --ease-xd: cubic-bezier(0.16, 1, 0.3, 1);
-
-    /* Pure Black Canvas with Royal Sapphire & Cyan-Ice Colored Elements */
-    --xd-void: #000000;
-    --xd-navy: #060b24;
-    --xd-cobalt: #1438c8;
-    --xd-sapphire: #225bff;
-    --xd-cyan: #5ccbff;
-    --xd-ice: #b5eaff;
-    --xd-text: #f4f7ff;
-    --xd-muted: #98abc9;
-  }
-
-  html,
-  body {
-    font-family: var(--font-sans);
+  html {
     background-color: #000000;
-    color: #f4f7ff;
-    overflow-x: clip;
+    color: #ffffff;
+    font-family: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  .font-display {
-    font-family: var(--font-display);
-  }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Signature frosted royal-blue glass card matching video frames 00:03–00:05 & 00:24–00:26 */
-.xd-glass-card {
-  background: linear-gradient(
-    180deg,
-    rgba(28, 52, 128, 0.24) 0%,
-    rgba(8, 16, 48, 0.62) 45%,
-    rgba(4, 9, 28, 0.86) 100%
-  );
-  border: 1px solid rgba(130, 174, 255, 0.2);
-  box-shadow: inset 0 1px 0 rgba(190, 224, 255, 0.16), 0 24px 60px rgba(0, 4, 22, 0.55);
-  transition: border-color 220ms var(--ease-xd), transform 260ms var(--ease-xd),
-    box-shadow 260ms var(--ease-xd);
+.xd-headline-glow {
+  text-shadow: 0 0 28px rgba(70, 164, 255, 0.24);
 }
 
-.xd-glass-card:hover {
-  border-color: rgba(110, 194, 255, 0.45);
-}
-
-/* Elevated center glowing glass card */
-.xd-glass-card-focus {
-  background:
-    radial-gradient(ellipse 90% 60% at 50% 8%, rgba(92, 198, 255, 0.38) 0%, rgba(28, 72, 220, 0.28) 42%, transparent 78%),
-    linear-gradient(180deg, rgba(22, 54, 152, 0.68) 0%, rgba(9, 20, 62, 0.88) 100%);
-  border: 1px solid rgba(162, 222, 255, 0.44);
-  box-shadow:
-    inset 0 1px 0 rgba(220, 244, 255, 0.4),
-    0 24px 60px rgba(0, 0, 0, 0.85);
-}
-
-/* Primary luminous white pill CTA (matches Contact Us pill in sphere) */
 .xd-pill-white {
-  background: #ffffff;
-  color: #050a21;
-  box-shadow: 0 0 28px rgba(120, 190, 255, 0.35);
-  transition: transform 180ms var(--ease-xd), box-shadow 180ms ease, background-color 180ms ease;
+  background-color: #ffffff;
+  color: #04091c;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .xd-pill-white:hover {
-  background: #eef6ff;
-  box-shadow: 0 0 38px rgba(120, 200, 255, 0.55);
+  background-color: #e6f4ff;
+  box-shadow: 0 0 24px rgba(92, 203, 255, 0.38);
   transform: translateY(-1px);
 }
 
-.xd-pill-white:active {
-  transform: scale(0.98);
+.xd-terminal-shell {
+  background-color: #030714;
+  border: 1px solid rgba(91, 155, 255, 0.22);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
 }
 
-/* Primary electric sapphire blue pill CTA (matches header Sign up / action pill) */
-.xd-pill-blue {
-  background: linear-gradient(135deg, #2d72ff 0%, #1644d8 100%);
-  color: #ffffff;
-  border: 1px solid rgba(152, 212, 255, 0.42);
-  box-shadow: 0 0 22px rgba(34, 91, 255, 0.4);
-  transition: transform 180ms var(--ease-xd), filter 180ms ease, box-shadow 180ms ease;
+.xd-glass-dark {
+  background-color: #050a18;
+  border: 1px solid rgba(114, 182, 255, 0.16);
 }
 
-.xd-pill-blue:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 0 32px rgba(68, 156, 255, 0.55);
-  transform: translateY(-1px);
-}
-
-.xd-pill-blue:active {
-  transform: scale(0.98);
-}
-
-/* Clean headline typography floating sharply over pure black */
-.xd-headline-glow {
-  text-shadow: none;
-}
-
-/* Custom sleek blue range slider for embedded Calculator Terminal */
-input[type='range'].xd-slider {
+.xd-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 4px;
   border-radius: 999px;
-  background: rgba(140, 178, 255, 0.2);
+  background: linear-gradient(90deg, rgba(34, 91, 255, 0.65), rgba(92, 203, 255, 0.35));
   outline: none;
-  cursor: pointer;
 }
 
-input[type='range'].xd-slider::-webkit-slider-thumb {
+.xd-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 2px solid #2d72ff;
-  box-shadow: 0 0 14px rgba(84, 194, 255, 0.78);
-  cursor: pointer;
-  transition: transform 140ms var(--ease-xd);
-}
-
-input[type='range'].xd-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.16);
-}
-
-input[type='range'].xd-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 2px solid #2d72ff;
-  box-shadow: 0 0 14px rgba(84, 194, 255, 0.78);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #8cd8ff;
+  border: 2px solid #040a1e;
+  box-shadow: 0 0 12px rgba(92, 203, 255, 0.7);
   cursor: pointer;
 }
 
-/* Pure black hero background — only the cubes, logo, text & robot carry color */
-.xd-hero-sapphire {
-  background: #000000;
+.xd-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #8cd8ff;
+  border: 2px solid #040a1e;
+  box-shadow: 0 0 12px rgba(92, 203, 255, 0.7);
+  cursor: pointer;
 }
 
-/* Terminal shell on pure black (no sky reflection behind container) */
-.xd-terminal-shell {
-  background: linear-gradient(180deg, rgba(8, 16, 46, 0.96) 0%, rgba(4, 8, 24, 0.98) 100%);
-  border: 1px solid rgba(126, 178, 255, 0.26);
-  box-shadow:
-    inset 0 1px 0 rgba(190, 226, 255, 0.22),
-    0 24px 64px rgba(0, 0, 0, 0.9);
-}
-
-/* Cute subtle robot wave animation at hero & contact */
-@keyframes xdRoboWave {
-  0%,
-  100% {
-    transform: rotate(-72deg);
+/* DM Robot Companion animations */
+@keyframes xd-robo-wave-anim {
+  0%, 100% {
+    transform: rotate(-18deg);
   }
   50% {
-    transform: rotate(-108deg);
+    transform: rotate(-140deg);
   }
 }
 
 .xd-robo-wave {
-  animation: xdRoboWave 1.15s ease-in-out infinite;
+  animation: xd-robo-wave-anim 0.68s ease-in-out infinite;
 }
 
-@keyframes xdRoboLandRipple {
+@keyframes xd-robo-ripple-anim {
   0% {
     transform: translate(-50%, -50%) scale(0.35);
-    opacity: 0.72;
+    opacity: 0.9;
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.15);
+    transform: translate(-50%, -50%) scale(1.65);
     opacity: 0;
   }
 }
 
 .xd-robo-ripple {
-  animation: xdRoboLandRipple 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: xd-robo-ripple-anim 0.55s ease-out forwards;
 }
 
-@keyframes xdRoboBubbleIn {
+@keyframes xd-robo-bubble-in {
   0% {
     opacity: 0;
-    transform: translate(-50%, 6px) scale(0.86);
+    transform: translate(-50%, 6px) scale(0.9);
   }
   100% {
     opacity: 1;
@@ -206,18 +117,21 @@ input[type='range'].xd-slider::-moz-range-thumb {
 }
 
 .xd-robo-bubble {
-  animation: xdRoboBubbleIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: xd-robo-bubble-in 0.22s ease-out forwards;
 }
 
-/* Ambient sweeping light arcs CSS animation (subtle, lightweight) */
+:focus-visible {
+  outline: 2px solid #5ccbff;
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto !important;
+    scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  .xd-robo-wave,
+  .xd-robo-ripple,
+  .xd-robo-bubble {
+    animation: none;
   }
 }

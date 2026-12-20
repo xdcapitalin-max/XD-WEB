@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'dmenterprises.inc.rk@gmail.com';
+    }
+
+    function isValidInterest(val) {
+      return val is string && val in [
+        'Asset Management',
+        'Fund Management',
+        'Investment Management',
+        'Proprietary Trading',
+        'Strategic Capital Allocation',
+        'Strategic Partnerships',
+        'Institutional Inquiries',
+        'General Inquiries',
+        'Other'
+      ];
+    }
+
+    function isValidStatus(val) {
+      return val is string && val in ['new', 'reviewing', 'contacted', 'closed'];
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'fullName', 'email', 'phone', 'country', 'interest', 'message', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'email', 'phone', 'country', 'interest', 'message', 'status', 'createdAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 180
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 32
+        && data.phone.matches('^\\+?[0-9\\s\\-()]{6,32}$')
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 100
+        && isValidInterest(data.interest)
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 3000
+        && isValidStatus(data.status)
+        && data.createdAt is timestamp;
+    }
+
+    // Write-only public intake for investor inquiries; strict PII isolation on reads/lists.
+    match /inquiries/{inquiryId} {
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+
+      allow get: if isValidId(inquiryId) && isVerifiedAdmin();
+      allow list: if isVerifiedAdmin();
+
+      allow update: if isValidId(inquiryId)
+        && isVerifiedAdmin()
+        && isValidInquiry(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().createdAt == existing().createdAt
+        && incoming().email == existing().email
+        && incoming().fullName == existing().fullName
+        && incoming().phone == existing().phone
+        && incoming().country == existing().country
+        && incoming().interest == existing().interest
+        && incoming().message == existing().message;
+
+      allow delete: if isValidId(inquiryId) && isVerifiedAdmin();
+    }
+  }
+}

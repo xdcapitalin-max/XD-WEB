@@ -1,33 +1,27 @@
-export type PageId = 'home' | 'what-we-do' | 'calculator' | 'contact';
+export type PageRoute = 'home' | 'what-we-do' | 'our-approach' | 'connect';
 
-export interface NavItem {
-  id: PageId;
+export interface NavDestination {
+  id: PageRoute;
   label: string;
-  hash: string;
+  path: string;
 }
 
-export const PRIMARY_NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home', hash: '#home' },
-  { id: 'what-we-do', label: 'What We Do', hash: '#what-we-do' },
-  { id: 'calculator', label: 'Calculator', hash: '#calculator' },
-  { id: 'contact', label: 'Contact', hash: '#contact' },
+export const NAV_DESTINATIONS: readonly NavDestination[] = [
+  { id: 'home', label: 'Home', path: '/' },
+  { id: 'what-we-do', label: 'What We Do', path: '/what-we-do' },
+  { id: 'our-approach', label: 'Our Approach', path: '/our-approach' },
+  { id: 'connect', label: 'Connect With Us', path: '/connect' },
 ];
 
-export function resolvePageFromHash(hash: string): PageId {
-  const clean = hash.replace(/^#\/?/, '').trim().toLowerCase();
-  if (
-    clean === 'what-we-do' ||
-    clean === 'whatwedo' ||
-    clean === 'about' ||
-    clean === 'about-xd-capital'
-  ) {
-    return 'what-we-do';
-  }
-  if (clean === 'calculator' || clean === 'growth-calculator') return 'calculator';
-  if (clean === 'contact' || clean === 'connect' || clean === 'enquiries') return 'contact';
+export function routeFromPathname(pathname: string): PageRoute {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/what-we-do') return 'what-we-do';
+  if (clean === '/our-approach') return 'our-approach';
+  if (clean === '/connect') return 'connect';
   return 'home';
 }
 
-export function getHashForPage(page: PageId): string {
-  return `#${page}`;
+export function pathForRoute(route: PageRoute): string {
+  const found = NAV_DESTINATIONS.find((d) => d.id === route);
+  return found ? found.path : '/';
 }
