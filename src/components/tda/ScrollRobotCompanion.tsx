@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   PERCH_CONFIGS,
   clamp,
@@ -102,7 +102,21 @@ export function ScrollRobotCompanion() {
     };
   }, []);
 
-  // Main physics + scroll-only perch selection loop (zero per-frame React re-renders)
+  // Pre-paint synchronous initial mount placement prevents startup jump from (-200,-200)
+  useLayoutEffect(() => {
+    const btn = actorRef.current;
+    if (!btn) return;
+    const isMobile = window.innerWidth < 640;
+    const width = window.innerWidth < 640 ? 44 : window.innerWidth < 1024 ? 56 : 66;
+    const height = window.innerWidth < 640 ? 52 : window.innerWidth < 1024 ? 66 : 78;
+    const init = measurePerchAnchor(PERCH_CONFIGS[0], isMobile);
+    if (init) {
+      btn.style.transform = `translate3d(${(init.x - width * 0.5).toFixed(2)}px, ${(init.y - height * 0.90).toFixed(2)}px, 0)`;
+      btn.style.opacity = '1';
+    }
+  }, []);
+
+  // Main physics + scroll-only perch selection loop (zero per-frame React re-renders or layout thrash)
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -111,10 +125,26 @@ export function ScrollRobotCompanion() {
     let rafId = 0;
     let lastTs = performance.now();
     let currentIndex = 0;
+    let anchorsDirty = true;
+    const anchorCache: Array<AnchorRect | null> = new Array(PERCH_CONFIGS.length).fill(null);
+
+    const refreshAnchors = () => {
+      const isMobile = window.innerWidth < 640;
+      for (let i = 0; i < PERCH_CONFIGS.length; i++) {
+        anchorCache[i] = measurePerchAnchor(PERCH_CONFIGS[i], isMobile);
+      }
+      anchorsDirty = false;
+    };
+
+    const markDirty = () => {
+      anchorsDirty = true;
+    };
+
+    refreshAnchors();
 
     // Live world position of robot feet center
-    let curX = window.innerWidth * 0.65;
-    let curY = 220;
+    let curX = anchorCache[0]?.x ?? window.innerWidth * 0.65;
+    let curY = anchorCache[0]?.y ?? 220;
 
     // Jump state
     let jumping = false;
@@ -173,14 +203,13 @@ export function ScrollRobotCompanion() {
       if (scrollY > maxScroll - 140) return PERCH_CONFIGS.length - 1;
 
       const focalY = scrollY + vh * 0.48;
-      const isMobile = window.innerWidth < 640;
 
       let bestIdx = currentIndex;
       let bestDist = Infinity;
       let currentDist = Infinity;
 
       for (let i = 0; i < PERCH_CONFIGS.length; i++) {
-        const anchor = measurePerchAnchor(PERCH_CONFIGS[i], isMobile);
+        const anchor = anchorCache[i];
         if (!anchor) continue;
         const d = Math.abs(anchor.y - focalY);
         if (i === currentIndex) currentDist = d;
@@ -199,12 +228,11 @@ export function ScrollRobotCompanion() {
 
     const startJumpTo = (nextIdx: number, nowTs: number) => {
       currentIndex = nextIdx;
-      const isMobile = window.innerWidth < 640;
       const nextCfg = PERCH_CONFIGS[nextIdx];
       setRobotBehavior(nextCfg.behavior);
 
       if (prefersReduced) {
-        const anchor = measurePerchAnchor(nextCfg, isMobile);
+        const anchor = anchorCache[nextIdx];
         if (anchor) {
           curX = anchor.x;
           curY = anchor.y;
@@ -214,7 +242,7 @@ export function ScrollRobotCompanion() {
         return;
       }
 
-      const target = measurePerchAnchor(nextCfg, isMobile);
+      const target = anchorCache[nextIdx];
       const dist = target ? Math.hypot(target.x - curX, target.y - curY) : 260;
 
       jumping = true;
@@ -226,17 +254,33 @@ export function ScrollRobotCompanion() {
       setRobotMood('jump');
     };
 
-    // Snap immediately to Hero headline on mount (no awkward fly-in from offscreen)
-    const initAnchor = measurePerchAnchor(PERCH_CONFIGS[0], window.innerWidth < 640);
-    if (initAnchor) {
-      curX = initAnchor.x;
-      curY = initAnchor.y;
+    // Cached last-written strings avoid redundant DOM/SVG style repaints
+    let prevActorTransform = '';
+    let prevBodyTransform = '';
+    let prevShadowTransform = '';
+    let prevShadowOpacity = '';
+    let prevEyeTransform = '';
+
+    // Watch font loading & window resize so perch positions settle smoothly
+    const onScrollEvent = () => {
+      anchorsDirty = true;
+    };
+    window.addEventListener('resize', markDirty, { passive: true });
+    window.addEventListener('scroll', onScrollEvent, { passive: true });
+    const ro = new ResizeObserver(markDirty);
+    ro.observe(document.body);
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(markDirty);
     }
 
     const tick = (nowTs: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (nowTs - lastTs) / 1000));
+      const dt = Math.min(0.032, Math.max(0.001, (nowTs - lastTs) / 1000));
       lastTs = nowTs;
       idleTime += dt;
+
+      if (anchorsDirty) {
+        refreshAnchors();
+      }
 
       const isMobile = window.innerWidth < 640;
       const desiredIdx = chooseTargetIndex();
@@ -245,7 +289,7 @@ export function ScrollRobotCompanion() {
       }
 
       const cfg = PERCH_CONFIGS[currentIndex];
-      const anchor = measurePerchAnchor(cfg, isMobile);
+      const anchor = anchorCache[currentIndex];
       const { width, height } = getRobotSize();
 
       let renderX = curX;
@@ -356,30 +400,73 @@ export function ScrollRobotCompanion() {
       eyeX += (targetEyeX - eyeX) * Math.min(1, dt * 6);
       eyeY += (targetEyeY - eyeY) * Math.min(1, dt * 6);
 
+      // Smoothly damp stationary perch drifts (e.g. webfont reflow) instead of micro-snapping
+      const targetRenderX = renderX;
+      const targetRenderY = renderY;
+      if (!jumping) {
+        const dx = targetRenderX - curX;
+        const dy = targetRenderY - curY;
+        const drift = Math.hypot(dx, dy);
+        if (drift > 0.25 && drift < 120) {
+          const ease = Math.min(1, dt * 10);
+          curX += dx * ease;
+          curY += dy * ease;
+          renderX = curX;
+          renderY = curY;
+        } else {
+          curX = targetRenderX;
+          curY = targetRenderY;
+        }
+      }
+
       // Feet sit right at 90% of viewBox height (y=97/108)
-      if (actorRef.current) {
-        actorRef.current.style.transform = `translate3d(${(renderX - width * 0.5).toFixed(1)}px, ${(renderY - height * 0.90).toFixed(1)}px, 0)`;
+      const nextActorTransform = `translate3d(${(renderX - width * 0.5).toFixed(2)}px, ${(renderY - height * 0.90).toFixed(2)}px, 0)`;
+      if (actorRef.current && nextActorTransform !== prevActorTransform) {
+        prevActorTransform = nextActorTransform;
+        actorRef.current.style.transform = nextActorTransform;
+        actorRef.current.style.opacity = '1';
       }
-      if (bodyRef.current) {
-        bodyRef.current.style.transform = `translate(0px, ${bodyDropY.toFixed(1)}px) rotate(${bodyTilt.toFixed(1)}deg) scale(${bodyScaleX.toFixed(3)}, ${bodyScaleY.toFixed(3)})`;
+
+      const nextBodyTransform = `translate(0px, ${bodyDropY.toFixed(2)}px) rotate(${bodyTilt.toFixed(2)}deg) scale(${bodyScaleX.toFixed(3)}, ${bodyScaleY.toFixed(3)})`;
+      if (bodyRef.current && nextBodyTransform !== prevBodyTransform) {
+        prevBodyTransform = nextBodyTransform;
+        bodyRef.current.style.transform = nextBodyTransform;
       }
-      if (shadowRef.current) {
-        shadowRef.current.style.transform = `scale(${shadowScale.toFixed(3)}, 1)`;
-        shadowRef.current.style.opacity = shadowOpacity.toFixed(2);
+
+      const nextShadowTransform = `scale(${shadowScale.toFixed(3)}, 1)`;
+      const nextShadowOpacity = shadowOpacity.toFixed(2);
+      if (shadowRef.current && nextShadowTransform !== prevShadowTransform) {
+        prevShadowTransform = nextShadowTransform;
+        shadowRef.current.style.transform = nextShadowTransform;
       }
-      if (leftLegRef.current) leftLegRef.current.style.transform = leftLegTransform;
-      if (rightLegRef.current) rightLegRef.current.style.transform = rightLegTransform;
-      if (leftArmRef.current) leftArmRef.current.style.transform = leftArmTransform;
-      if (rightArmRef.current && (greetingRef.current || cfg.behavior === 'wave' || cfg.behavior === 'sit-wave') && !jumping) {
-        rightArmRef.current.style.transform = '';
-      } else if (rightArmRef.current) {
-        rightArmRef.current.style.transform = rightArmTransform;
+      if (shadowRef.current && nextShadowOpacity !== prevShadowOpacity) {
+        prevShadowOpacity = nextShadowOpacity;
+        shadowRef.current.style.opacity = nextShadowOpacity;
       }
-      if (eyesRef.current) {
-        eyesRef.current.setAttribute(
-          'transform',
-          `translate(${eyeX.toFixed(2)}, ${eyeY.toFixed(2)}) scale(1, ${blinkingRef.current ? 0.14 : 1})`
-        );
+
+      if (leftLegRef.current && leftLegRef.current.style.transform !== leftLegTransform) {
+        leftLegRef.current.style.transform = leftLegTransform;
+      }
+      if (rightLegRef.current && rightLegRef.current.style.transform !== rightLegTransform) {
+        rightLegRef.current.style.transform = rightLegTransform;
+      }
+      if (leftArmRef.current && leftArmRef.current.style.transform !== leftArmTransform) {
+        leftArmRef.current.style.transform = leftArmTransform;
+      }
+      if (rightArmRef.current) {
+        const nextRightArm =
+          (greetingRef.current || cfg.behavior === 'wave' || cfg.behavior === 'sit-wave') && !jumping
+            ? ''
+            : rightArmTransform;
+        if (rightArmRef.current.style.transform !== nextRightArm) {
+          rightArmRef.current.style.transform = nextRightArm;
+        }
+      }
+
+      const nextEyeTransform = `translate(${eyeX.toFixed(2)}, ${eyeY.toFixed(2)}) scale(1, ${blinkingRef.current ? 0.14 : 1})`;
+      if (eyesRef.current && nextEyeTransform !== prevEyeTransform) {
+        prevEyeTransform = nextEyeTransform;
+        eyesRef.current.setAttribute('transform', nextEyeTransform);
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -388,6 +475,9 @@ export function ScrollRobotCompanion() {
     rafId = window.requestAnimationFrame(tick);
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener('resize', markDirty);
+      window.removeEventListener('scroll', onScrollEvent);
     };
   }, []);
 
@@ -415,7 +505,7 @@ export function ScrollRobotCompanion() {
         onFocus={triggerGreeting}
         aria-label="Tap robot DM to say hi"
         className="pointer-events-auto absolute left-0 top-0 h-[52px] w-[44px] cursor-pointer rounded-full border-0 bg-transparent p-0 will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5CCBFF] sm:h-[66px] sm:w-[56px] lg:h-[78px] lg:w-[66px]"
-        style={{ transform: 'translate3d(-200px, -200px, 0)' }}
+        style={{ transform: 'translate3d(-200px, -200px, 0)', opacity: 0 }}
       >
         {/* Sleek greeting speech bubble when tapped / clicked / tabbed */}
         {greeting && (

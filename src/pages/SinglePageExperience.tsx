@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BRAND_PRINCIPLES } from '../utils/finance';
 import type { PageId } from '../utils/navigation';
 import { InteractiveGlobeCanvas } from '../components/InteractiveGlobeCanvas';
-import { HeroCubeClusterCanvas } from '../components/tda/HeroCubeClusterCanvas';
+import { HeroCoinRingCanvas } from '../components/tda/HeroCoinRingCanvas';
 import { IsometricCubeGridCanvas } from '../components/tda/IsometricCubeGridCanvas';
 import { MatrixMosaicCanvas } from '../components/tda/MatrixMosaicCanvas';
 import { SphereContactSection } from '../components/tda/SphereContactSection';
@@ -76,55 +76,50 @@ export function SinglePageExperience({ onNavigate }: SinglePageExperienceProps) 
   return (
     <div className="relative w-full overflow-x-clip bg-black text-white">
       {/* ================================================================
-          CH 01 — HERO (video 00:00–00:03)
-          Sticky scroll stage so the 3D sapphire cube cluster sweeps in,
-          assembles tightly into a solid glowing crystal, and glides down
-          toward the top rim of the three glass division cards.
+          CH 01 — HERO (3D currency & commodity coin ring framing center copy)
          ================================================================ */}
       <section
         id="home"
         ref={heroSectionRef}
-        className="xd-hero-sapphire relative min-h-[145svh] w-full"
+        className="xd-hero-sapphire relative flex min-h-[100svh] w-full flex-col items-center justify-between overflow-hidden px-5 pt-24 pb-8 sm:px-8 sm:pt-28 sm:pb-10"
       >
-        <div className="sticky top-0 flex h-[100svh] w-full flex-col items-center justify-between overflow-hidden px-5 pt-28 pb-8 sm:px-8 sm:pt-24">
-          {/* Full-bleed scroll-choreographed 3D sapphire cube cluster behind content */}
-          <div className="pointer-events-none absolute inset-0 z-0">
-            <HeroCubeClusterCanvas sectionRef={heroSectionRef} />
-          </div>
+        {/* Top block: white XD Capital logo + Headline (video layout — ring sits below!) */}
+        <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
+          <XdCapitalLogo variant="light" size="md" className="h-6 sm:h-7" />
 
-          {/* Top simple white XD Capital logo (NO pill, NO extra styling) + Headline */}
-          <div className="relative z-10 mx-auto mt-6 flex max-w-4xl flex-col items-center text-center sm:mt-10">
-            <XdCapitalLogo variant="light" size="md" className="h-8 sm:h-9" />
+          <h1
+            data-robo-perch="hero-headline"
+            className="xd-headline-glow mt-4 text-3xl font-medium tracking-[-0.03em] leading-[1.08] text-white sm:text-5xl lg:text-[3.35rem]"
+            style={{ textWrap: 'balance' }}
+          >
+            Change your investing
+            <span className="mt-1 block">
+              <span className="text-[#8CD8FF]">game with us</span>
+            </span>
+          </h1>
+        </div>
 
-            <h1
-              data-robo-perch="hero-headline"
-              className="xd-headline-glow mt-5 text-4xl font-medium tracking-[-0.03em] leading-[1.05] text-white sm:text-6xl lg:text-[4.5rem]"
-              style={{ textWrap: 'balance', textShadow: '0 6px 32px rgba(3, 6, 20, 0.72)' }}
-            >
-              Change your investing
-              <span className="mt-1 block">
-                <span className="text-[#8CD8FF]">game with us</span>
-              </span>
-            </h1>
-          </div>
+        {/* Below headline: compact 10-coin 3D ring matching reference video scale & animation */}
+        <div className="relative z-0 mx-auto my-2 h-[290px] w-[290px] shrink-0 sm:my-4 sm:h-[360px] sm:w-[360px]">
+          <HeroCoinRingCanvas />
+        </div>
 
-          {/* Bottom concise line + scroll down cue */}
-          <div className="relative z-10 flex w-full max-w-[1320px] items-end justify-between gap-4">
-            <p className="max-w-xs text-xs leading-relaxed text-[#9DB4DB] sm:text-sm">
-              Independent thinking. Disciplined capital.
-            </p>
+        {/* Bottom concise line + scroll down cue */}
+        <div className="relative z-10 flex w-full max-w-[1320px] items-end justify-between gap-4">
+          <p className="max-w-xs text-xs leading-relaxed text-[#9DB4DB] sm:text-sm">
+            Independent thinking. Disciplined capital.
+          </p>
 
-            <button
-              type="button"
-              onClick={() => {
-                document.getElementById('divisions')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="inline-flex items-center gap-2 text-xs text-[#A5BEE6] transition-colors hover:text-white cursor-pointer whitespace-nowrap"
-            >
-              <span>Scroll down</span>
-              <ArrowDown className="h-3.5 w-3.5 text-[#5CCBFF]" aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              document.getElementById('divisions')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="inline-flex items-center gap-2 text-xs text-[#A5BEE6] transition-colors hover:text-white cursor-pointer whitespace-nowrap"
+          >
+            <span>Scroll down</span>
+            <ArrowDown className="h-3.5 w-3.5 text-[#5CCBFF]" aria-hidden="true" />
+          </button>
         </div>
       </section>
 
@@ -133,7 +128,7 @@ export function SinglePageExperience({ onNavigate }: SinglePageExperienceProps) 
          ================================================================ */}
       <section
         id="divisions"
-        className="relative z-20 -mt-12 w-full overflow-hidden bg-black px-5 py-20 sm:px-8 sm:py-28"
+        className="relative z-20 mt-0 w-full overflow-hidden bg-black px-5 py-20 sm:px-8 sm:py-28"
       >
 
         <div className="relative z-10 mx-auto grid max-w-[1160px] grid-cols-1 items-stretch gap-12 md:grid-cols-3 md:gap-6">
